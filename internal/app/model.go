@@ -4,17 +4,20 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 	"unicode"
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/AcidicSoil/gh-repo-manager/internal/actions"
 	"github.com/AcidicSoil/gh-repo-manager/internal/github"
 )
 
 type LoadFunc func(context.Context) (github.Context, error)
 type OwnerLoadFunc func(context.Context, string) ([]github.Repository, error)
+type ActionRunFunc func(context.Context, actions.Request, []string) error
 
 type Model struct {
 	loader      LoadFunc
@@ -39,6 +42,11 @@ type Model struct {
 
 	ownerIndex   int
 	pendingOwner string
+
+	actionRunner     ActionRunFunc
+	actionStage      actionStage
+	actionIndex      int
+	actionValueIndex int
 }
 
 type state uint8
@@ -55,6 +63,16 @@ const (
 	dialogNone dialogMode = iota
 	dialogPlainSearch
 	dialogRegexSearch
+)
+
+type actionStage uint8
+
+const (
+	actionNone actionStage = iota
+	actionPalette
+	actionParameter
+	actionReview
+	actionConfirm
 )
 
 type visibilityFilter uint8
@@ -89,8 +107,18 @@ type OwnerLoadFailedMsg struct {
 	Err   error
 }
 
+type ActionCompletedMsg struct {
+	Label string
+	Count int
+}
+
+type ActionFailedMsg struct {
+	Err error
+}
+
 const (
 	loadTimeout    = 30 * time.Second
+	actionTimeout  = 2 * time.Minute
 	repoListStartY = 2
 )
 
@@ -99,7 +127,16 @@ func NewLoadingModel(loader LoadFunc) Model {
 }
 
 func NewLoadingModelWithOwnerLoader(loader LoadFunc, ownerLoader OwnerLoadFunc) Model {
-	return Model{loader: loader, ownerLoader: ownerLoader, selected: make(map[string]struct{})}
+	return NewLoadingModelWithServices(loader, ownerLoader, nil)
+}
+
+func NewLoadingModelWithServices(loader LoadFunc, ownerLoader OwnerLoadFunc, actionRunner ActionRunFunc) Model {
+	return Model{
+		loader:       loader,
+		ownerLoader:  ownerLoader,
+		actionRunner: actionRunner,
+		selected:     make(map[string]struct{}),
+	}
 }
 
 func NewModel(data github.Context) Model {
@@ -107,11 +144,16 @@ func NewModel(data github.Context) Model {
 }
 
 func NewModelWithOwnerLoader(data github.Context, loader OwnerLoadFunc) Model {
+	return NewModelWithServices(data, loader, nil)
+}
+
+func NewModelWithServices(data github.Context, loader OwnerLoadFunc, actionRunner ActionRunFunc) Model {
 	model := Model{
-		data:        data,
-		state:       stateLoaded,
-		ownerLoader: loader,
-		selected:    make(map[string]struct{}),
+		data:         data,
+		state:        stateLoaded,
+		ownerLoader:  loader,
+		actionRunner: actionRunner,
+		selected:     make(map[string]struct{}),
 	}
 	model.ownerIndex = model.indexForOwner(data.ActiveOwner)
 	return model
@@ -158,16 +200,27 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.ownerIndex = m.indexForOwner(m.data.ActiveOwner)
 		m.validation = fmt.Sprintf("Unable to load %s: %v", safeText(message.Owner), message.Err)
 		return m, nil
+	case ActionCompletedMsg:
+		m.actionStage = actionNone
+		m.validation = fmt.Sprintf("%s completed for %d repositories", safeText(message.Label), message.Count)
+		return m, nil
+	case ActionFailedMsg:
+		m.actionStage = actionNone
+		m.validation = "Action failed: " + safeText(message.Err.Error())
+		return m, nil
 	case tea.WindowSizeMsg:
 		m.width = message.Width
 		m.height = message.Height
 		return m, nil
 	case tea.MouseClickMsg:
-		if m.state == stateLoaded && m.dialog == dialogNone {
+		if m.state == stateLoaded && m.dialog == dialogNone && m.actionStage == actionNone {
 			m.handleMouse(message.Mouse())
 		}
 		return m, nil
 	case tea.KeyPressMsg:
+		if m.actionStage != actionNone {
+			return m.handleActionKey(message)
+		}
 		if m.dialog != dialogNone {
 			return m.handleDialogKey(message)
 		}
@@ -198,6 +251,15 @@ func (m Model) handleKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.selectAllVisible()
 	case "c":
 		m.selected = make(map[string]struct{})
+	case "g":
+		if len(m.selected) == 0 {
+			m.validation = "Select at least one repository before opening actions"
+			return m, nil
+		}
+		m.actionStage = actionPalette
+		m.actionIndex = 0
+		m.actionValueIndex = 0
+		m.validation = ""
 	case "/":
 		m.dialog = dialogPlainSearch
 		m.input = m.query
@@ -255,6 +317,119 @@ func (m Model) handleDialogKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.input += key.Text
 	}
 	return m, nil
+}
+
+func (m Model) handleActionKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	definitions := actions.Definitions()
+	if len(definitions) == 0 {
+		m.actionStage = actionNone
+		return m, nil
+	}
+	m.normalizeActionIndex(len(definitions))
+	definition := definitions[m.actionIndex]
+
+	switch m.actionStage {
+	case actionPalette:
+		switch message.String() {
+		case "esc", "q":
+			m.actionStage = actionNone
+		case "down", "j":
+			m.actionIndex = (m.actionIndex + 1) % len(definitions)
+			m.actionValueIndex = 0
+		case "up", "k":
+			m.actionIndex = (m.actionIndex - 1 + len(definitions)) % len(definitions)
+			m.actionValueIndex = 0
+		case "enter":
+			m.actionValueIndex = 0
+			if len(definition.Values) > 0 {
+				m.actionStage = actionParameter
+			} else {
+				m.actionStage = actionReview
+			}
+		}
+	case actionParameter:
+		if len(definition.Values) == 0 {
+			m.actionStage = actionReview
+			return m, nil
+		}
+		switch message.String() {
+		case "esc":
+			m.actionStage = actionPalette
+		case "right", "down", "l", "j":
+			m.actionValueIndex = (m.actionValueIndex + 1) % len(definition.Values)
+		case "left", "up", "h", "k":
+			m.actionValueIndex = (m.actionValueIndex - 1 + len(definition.Values)) % len(definition.Values)
+		case "enter":
+			m.actionStage = actionReview
+		}
+	case actionReview:
+		switch message.String() {
+		case "esc":
+			m.actionStage = actionNone
+		case "enter":
+			if definition.Destructive {
+				m.actionStage = actionConfirm
+				return m, nil
+			}
+			return m.startAction(definition)
+		}
+	case actionConfirm:
+		switch message.String() {
+		case "esc":
+			m.actionStage = actionNone
+		case "y", "Y":
+			return m.startAction(definition)
+		}
+	}
+	return m, nil
+}
+
+func (m *Model) normalizeActionIndex(length int) {
+	if length <= 0 {
+		m.actionIndex = 0
+		return
+	}
+	if m.actionIndex < 0 || m.actionIndex >= length {
+		m.actionIndex = 0
+	}
+}
+
+func (m Model) currentActionRequest(definition actions.Definition) actions.Request {
+	request := actions.Request{Kind: definition.Kind}
+	if len(definition.Values) > 0 {
+		index := m.actionValueIndex
+		if index < 0 || index >= len(definition.Values) {
+			index = 0
+		}
+		request.Value = definition.Values[index]
+	}
+	return request
+}
+
+func (m Model) startAction(definition actions.Definition) (tea.Model, tea.Cmd) {
+	if m.actionRunner == nil {
+		m.actionStage = actionNone
+		m.validation = "Action runner is not configured"
+		return m, nil
+	}
+	repositories := m.selectedRepositoryKeys()
+	if len(repositories) == 0 {
+		m.actionStage = actionNone
+		m.validation = "No repositories selected"
+		return m, nil
+	}
+	request := m.currentActionRequest(definition)
+	runner := m.actionRunner
+	m.actionStage = actionNone
+	m.validation = "Running " + definition.Label + "..."
+	return m, func() tea.Msg {
+		ctx, cancel := context.WithTimeout(context.Background(), actionTimeout)
+		defer cancel()
+		if err := runner(ctx, request, repositories); err != nil {
+			return ActionFailedMsg{Err: err}
+		}
+		return ActionCompletedMsg{Label: definition.Label, Count: len(repositories)}
+	}
 }
 
 func (m *Model) handleMouse(mouse tea.Mouse) {
@@ -362,7 +537,7 @@ func (m Model) loadedView() string {
 	}
 
 	footer := fmt.Sprintf(
-		"Visible: %d  Selected: %d  Visibility: %s  Archived: %s  Fork: %s  Search: %s  [j/k] move [space] select [a] all [c] clear [/] search [r] regex [tab] owner [q] quit",
+		"Visible: %d  Selected: %d  Visibility: %s  Archived: %s  Fork: %s  Search: %s  [j/k] move [space] select [a] all [c] clear [g] actions [/] search [r] regex [tab] owner [q] quit",
 		len(visible), len(m.selected), m.visibilityLabel(), m.archivedLabel(), m.forkLabel(), m.searchLabel(),
 	)
 	lines = append(lines, clip(footer, m.effectiveWidth()))
@@ -371,6 +546,9 @@ func (m Model) loadedView() string {
 	}
 	if m.dialog != dialogNone {
 		lines = append(lines, "", m.dialogView())
+	}
+	if m.actionStage != actionNone {
+		lines = append(lines, "", m.actionView())
 	}
 	return strings.Join(lines, "\n") + "\n"
 }
@@ -385,6 +563,9 @@ func (m Model) listCapacity() int {
 	}
 	if m.dialog != dialogNone {
 		capacity -= 5
+	}
+	if m.actionStage != actionNone {
+		capacity -= 8
 	}
 	if capacity < 3 {
 		capacity = 3
@@ -477,6 +658,137 @@ func (m Model) dialogView() string {
 		dialogLines[index] = prefix + dialogLines[index]
 	}
 	return strings.Join(dialogLines, "\n")
+}
+
+func (m Model) actionView() string {
+	definitions := actions.Definitions()
+	if len(definitions) == 0 {
+		return ""
+	}
+	index := m.actionIndex
+	if index < 0 || index >= len(definitions) {
+		index = 0
+	}
+	definition := definitions[index]
+	request := m.currentActionRequest(definition)
+	selected := m.selectedRepositoryKeys()
+
+	switch m.actionStage {
+	case actionPalette:
+		lines := make([]string, 0, len(definitions)+1)
+		for i, candidate := range definitions {
+			cursor := "  "
+			if i == index {
+				cursor = "> "
+			}
+			lines = append(lines, cursor+candidate.Label)
+		}
+		lines = append(lines, "[j/k] choose  [enter] continue  [esc] cancel")
+		return m.modalView("Bulk Actions", lines)
+	case actionParameter:
+		value := ""
+		if len(definition.Values) > 0 {
+			valueIndex := m.actionValueIndex
+			if valueIndex < 0 || valueIndex >= len(definition.Values) {
+				valueIndex = 0
+			}
+			value = definition.Values[valueIndex]
+		}
+		return m.modalView("Parameter", []string{
+			"Action: " + definition.Label,
+			"Value: " + value,
+			"[←/→] change  [enter] review  [esc] back",
+		})
+	case actionReview:
+		lines := []string{
+			"Action: " + definition.Label,
+			fmt.Sprintf("Selected repositories: %d", len(selected)),
+		}
+		if request.Value != "" {
+			lines = append(lines, "Parameter: "+request.Value)
+		}
+		if len(selected) > 0 {
+			if args, err := request.Args(selected[0]); err == nil {
+				lines = append(lines, "Command: gh "+strings.Join(args, " "))
+			}
+		}
+		if definition.Destructive {
+			lines = append(lines, "[enter] continue to destructive confirmation  [esc] cancel")
+		} else {
+			lines = append(lines, "[enter] execute  [esc] cancel")
+		}
+		return m.modalView("Review Action", lines)
+	case actionConfirm:
+		return m.modalView("Confirm Destructive Action", []string{
+			"Action: " + definition.Label,
+			fmt.Sprintf("Selected repositories: %d", len(selected)),
+			"Press y to execute. Press esc to cancel.",
+		})
+	default:
+		return ""
+	}
+}
+
+func (m Model) modalView(title string, lines []string) string {
+	width := 96
+	if effective := m.effectiveWidth(); width > effective-4 {
+		width = effective - 4
+	}
+	if width < 30 {
+		width = 30
+	}
+	inner := width - 2
+	border := strings.Repeat("─", width-2)
+	result := []string{
+		"┌" + border + "┐",
+		"│" + pad(" "+title, inner) + "│",
+	}
+	for _, line := range lines {
+		for _, wrapped := range wrapWords(line, inner-2) {
+			result = append(result, "│"+pad(" "+wrapped, inner)+"│")
+		}
+	}
+	result = append(result, "└"+border+"┘")
+	prefix := strings.Repeat(" ", maxInt(0, (m.effectiveWidth()-width)/2))
+	for i := range result {
+		result[i] = prefix + result[i]
+	}
+	return strings.Join(result, "\n")
+}
+
+func wrapWords(value string, width int) []string {
+	if width <= 0 {
+		return []string{""}
+	}
+	words := strings.Fields(value)
+	if len(words) == 0 {
+		return []string{""}
+	}
+	lines := []string{}
+	current := ""
+	for _, word := range words {
+		if current == "" {
+			current = word
+			continue
+		}
+		if len([]rune(current))+1+len([]rune(word)) <= width {
+			current += " " + word
+			continue
+		}
+		lines = append(lines, current)
+		current = word
+	}
+	lines = append(lines, current)
+	return lines
+}
+
+func (m Model) selectedRepositoryKeys() []string {
+	result := make([]string, 0, len(m.selected))
+	for repository := range m.selected {
+		result = append(result, repository)
+	}
+	sort.Strings(result)
+	return result
 }
 
 func (m Model) visibleRepositories() []github.Repository {
