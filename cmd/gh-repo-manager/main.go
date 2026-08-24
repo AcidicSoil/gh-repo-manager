@@ -10,7 +10,8 @@ import (
 )
 
 func main() {
-	program := tea.NewProgram(app.NewLoadingModel(github.NewGHLoader().Load))
+	loader := github.NewGHLoader()
+	program := tea.NewProgram(app.NewLoadingModelWithOwnerLoader(loader.Load, loader.LoadOwner))
 	if _, err := program.Run(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

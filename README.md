@@ -40,6 +40,20 @@ The same binary is invoked by `gh repo-manager`. Remove the local extension with
 gh extension remove repo-manager
 ```
 
+## Browser controls
+
+- `j` / `k` or arrow keys: move repository focus
+- `Space`: toggle the focused repository
+- `a`: select all repositories matching the current filters
+- `c`: clear all selections
+- `/`: edit plain-text search; `r`: edit regex search
+- `v`: cycle visibility; `x`: cycle active/archived; `f`: cycle source/fork
+- `Tab` or `]`: switch to the next owner; `[`: switch to the previous owner
+- Mouse click on a visible repository row: focus and toggle it
+- `q` / `Esc`: quit (or close an active search dialog)
+
+Selections are keyed by `owner/name`, so filtering or switching owners does not discard repositories already selected.
+
 ## Test and verify
 
 ```sh

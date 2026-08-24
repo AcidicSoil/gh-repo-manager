@@ -44,7 +44,7 @@ func TestLoaderLoad(t *testing.T) {
 		key([]string{"api", "user/orgs", "--paginate", "--slurp"}): {
 			stdout: `[[{"login":"acme"},{"login":"globex"}]]`,
 		},
-		key([]string{"repo", "list", "alice", "--limit", "1000", "--json", "name,description,isPrivate,url,updatedAt"}): {
+		key([]string{"repo", "list", "alice", "--limit", "1000", "--json", "name,description,isPrivate,isArchived,isFork,url,updatedAt"}): {
 			stdout: `[{"name":"dotfiles","description":"Personal config","isPrivate":true,"url":"https://github.com/alice/dotfiles","updatedAt":"2026-08-20T12:00:00Z"}]`,
 		},
 	}}
@@ -75,7 +75,7 @@ func TestLoaderLoad(t *testing.T) {
 		{"auth", "status"},
 		{"api", "user"},
 		{"api", "user/orgs", "--paginate", "--slurp"},
-		{"repo", "list", "alice", "--limit", "1000", "--json", "name,description,isPrivate,url,updatedAt"},
+		{"repo", "list", "alice", "--limit", "1000", "--json", "name,description,isPrivate,isArchived,isFork,url,updatedAt"},
 	}
 	if !reflect.DeepEqual(runner.calls, wantCalls) {
 		t.Errorf("commands = %#v, want %#v", runner.calls, wantCalls)
@@ -128,7 +128,7 @@ func TestLoaderAllowsNoOrganizations(t *testing.T) {
 		key([]string{"api", "user/orgs", "--paginate", "--slurp"}): {
 			stdout: `[]`,
 		},
-		key([]string{"repo", "list", "alice", "--limit", "1000", "--json", "name,description,isPrivate,url,updatedAt"}): {
+		key([]string{"repo", "list", "alice", "--limit", "1000", "--json", "name,description,isPrivate,isArchived,isFork,url,updatedAt"}): {
 			stdout: `[]`,
 		},
 	}}

@@ -38,6 +38,8 @@ type Repository struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	IsPrivate   bool   `json:"isPrivate"`
+	IsArchived  bool   `json:"isArchived"`
+	IsFork      bool   `json:"isFork"`
 	URL         string `json:"url"`
 	UpdatedAt   string `json:"updatedAt"`
 }
@@ -49,6 +51,8 @@ type userResponse struct {
 type organizationResponse struct {
 	Login string `json:"login"`
 }
+
+const repositoryJSONFields = "name,description,isPrivate,isArchived,isFork,url,updatedAt"
 
 func (l Loader) Load(ctx context.Context) (Context, error) {
 	if _, err := l.command(ctx, "authentication check", "auth", "status"); err != nil {
@@ -77,22 +81,9 @@ func (l Loader) Load(ctx context.Context) (Context, error) {
 		return Context{}, fmt.Errorf("organizations response is invalid: %w", err)
 	}
 
-	repositoryOutput, err := l.command(ctx, "repositories for active owner", "repo", "list", user.Login, "--limit", "1000", "--json", "name,description,isPrivate,url,updatedAt")
+	repositories, err := l.LoadOwner(ctx, user.Login)
 	if err != nil {
 		return Context{}, err
-	}
-	var repositories []Repository
-	if err := json.Unmarshal(repositoryOutput, &repositories); err != nil {
-		return Context{}, fmt.Errorf("repositories response is invalid: %w", err)
-	}
-	for index := range repositories {
-		if strings.TrimSpace(repositories[index].Name) == "" {
-			return Context{}, fmt.Errorf("repositories response is invalid: repository %d is missing name", index)
-		}
-		repositories[index].Owner = user.Login
-	}
-	if repositories == nil {
-		repositories = []Repository{}
 	}
 
 	return Context{
@@ -101,6 +92,31 @@ func (l Loader) Load(ctx context.Context) (Context, error) {
 		ActiveOwner:   user.Login,
 		Repositories:  repositories,
 	}, nil
+}
+
+func (l Loader) LoadOwner(ctx context.Context, owner string) ([]Repository, error) {
+	owner = strings.TrimSpace(owner)
+	if owner == "" {
+		return nil, fmt.Errorf("repository owner is required")
+	}
+	repositoryOutput, err := l.command(ctx, "repositories for owner", "repo", "list", owner, "--limit", "1000", "--json", repositoryJSONFields)
+	if err != nil {
+		return nil, err
+	}
+	var repositories []Repository
+	if err := json.Unmarshal(repositoryOutput, &repositories); err != nil {
+		return nil, fmt.Errorf("repositories response is invalid: %w", err)
+	}
+	for index := range repositories {
+		if strings.TrimSpace(repositories[index].Name) == "" {
+			return nil, fmt.Errorf("repositories response is invalid: repository %d is missing name", index)
+		}
+		repositories[index].Owner = owner
+	}
+	if repositories == nil {
+		repositories = []Repository{}
+	}
+	return repositories, nil
 }
 
 func (l Loader) command(ctx context.Context, name string, args ...string) ([]byte, error) {
