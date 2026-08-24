@@ -229,3 +229,5 @@ CLAUDE.local.md
 .claude/**/cache/
 .claude/**/tmp/
 .claude/**/temp/
+# Local build output
+/gh-repo-manager
