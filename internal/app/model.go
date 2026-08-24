@@ -47,6 +47,12 @@ type Model struct {
 	actionStage      actionStage
 	actionIndex      int
 	actionValueIndex int
+	actionInput      string
+	customTemplate   []string
+
+	batch        []batchItem
+	batchRequest actions.Request
+	batchLabel   string
 }
 
 type state uint8
@@ -71,8 +77,10 @@ const (
 	actionNone actionStage = iota
 	actionPalette
 	actionParameter
+	actionCustomInput
 	actionReview
 	actionConfirm
+	actionResults
 )
 
 type visibilityFilter uint8
@@ -107,13 +115,24 @@ type OwnerLoadFailedMsg struct {
 	Err   error
 }
 
-type ActionCompletedMsg struct {
-	Label string
-	Count int
+type batchStatus string
+
+const (
+	batchQueued  batchStatus = "queued"
+	batchRunning batchStatus = "running"
+	batchSuccess batchStatus = "success"
+	batchFailure batchStatus = "failure"
+)
+
+type batchItem struct {
+	Repository string
+	Status     batchStatus
+	Error      string
 }
 
-type ActionFailedMsg struct {
-	Err error
+type BatchRepositoryCompletedMsg struct {
+	Index int
+	Err   error
 }
 
 const (
@@ -200,13 +219,21 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.ownerIndex = m.indexForOwner(m.data.ActiveOwner)
 		m.validation = fmt.Sprintf("Unable to load %s: %v", safeText(message.Owner), message.Err)
 		return m, nil
-	case ActionCompletedMsg:
-		m.actionStage = actionNone
-		m.validation = fmt.Sprintf("%s completed for %d repositories", safeText(message.Label), message.Count)
-		return m, nil
-	case ActionFailedMsg:
-		m.actionStage = actionNone
-		m.validation = "Action failed: " + safeText(message.Err.Error())
+	case BatchRepositoryCompletedMsg:
+		if message.Index < 0 || message.Index >= len(m.batch) {
+			return m, nil
+		}
+		if message.Err != nil {
+			m.batch[message.Index].Status = batchFailure
+			m.batch[message.Index].Error = safeText(message.Err.Error())
+		} else {
+			m.batch[message.Index].Status = batchSuccess
+		}
+		next := message.Index + 1
+		if next < len(m.batch) {
+			m.batch[next].Status = batchRunning
+			return m, m.runBatchItem(next)
+		}
 		return m, nil
 	case tea.WindowSizeMsg:
 		m.width = message.Width
@@ -341,7 +368,12 @@ func (m Model) handleActionKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			m.actionValueIndex = 0
 		case "enter":
 			m.actionValueIndex = 0
-			if len(definition.Values) > 0 {
+			m.validation = ""
+			if definition.Kind == actions.Custom {
+				m.actionInput = ""
+				m.customTemplate = nil
+				m.actionStage = actionCustomInput
+			} else if len(definition.Values) > 0 {
 				m.actionStage = actionParameter
 			} else {
 				m.actionStage = actionReview
@@ -362,6 +394,34 @@ func (m Model) handleActionKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		case "enter":
 			m.actionStage = actionReview
 		}
+	case actionCustomInput:
+		key := message.Key()
+		switch key.Code {
+		case tea.KeyEsc:
+			m.actionStage = actionPalette
+			m.validation = ""
+			return m, nil
+		case tea.KeyEnter:
+			template, err := actions.ParseTemplateJSON(m.actionInput)
+			if err != nil {
+				m.validation = err.Error()
+				return m, nil
+			}
+			m.customTemplate = template
+			m.validation = ""
+			m.actionStage = actionReview
+			return m, nil
+		case tea.KeyBackspace:
+			if m.actionInput != "" {
+				_, size := utf8.DecodeLastRuneInString(m.actionInput)
+				m.actionInput = m.actionInput[:len(m.actionInput)-size]
+			}
+			return m, nil
+		}
+		if key.Text != "" {
+			m.actionInput += key.Text
+		}
+		return m, nil
 	case actionReview:
 		switch message.String() {
 		case "esc":
@@ -380,6 +440,13 @@ func (m Model) handleActionKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		case "y", "Y":
 			return m.startAction(definition)
 		}
+	case actionResults:
+		switch message.String() {
+		case "esc", "enter":
+			m.actionStage = actionNone
+			m.batch = nil
+			m.validation = ""
+		}
 	}
 	return m, nil
 }
@@ -396,6 +463,9 @@ func (m *Model) normalizeActionIndex(length int) {
 
 func (m Model) currentActionRequest(definition actions.Definition) actions.Request {
 	request := actions.Request{Kind: definition.Kind}
+	if definition.Kind == actions.Custom {
+		request.Template = append([]string(nil), m.customTemplate...)
+	}
 	if len(definition.Values) > 0 {
 		index := m.actionValueIndex
 		if index < 0 || index >= len(definition.Values) {
@@ -418,17 +488,30 @@ func (m Model) startAction(definition actions.Definition) (tea.Model, tea.Cmd) {
 		m.validation = "No repositories selected"
 		return m, nil
 	}
-	request := m.currentActionRequest(definition)
+	m.batch = make([]batchItem, len(repositories))
+	for index, repository := range repositories {
+		m.batch[index] = batchItem{Repository: repository, Status: batchQueued}
+	}
+	m.batch[0].Status = batchRunning
+	m.batchRequest = m.currentActionRequest(definition)
+	m.batchLabel = definition.Label
+	m.actionStage = actionResults
+	m.validation = ""
+	return m, m.runBatchItem(0)
+}
+
+func (m Model) runBatchItem(index int) tea.Cmd {
+	if index < 0 || index >= len(m.batch) || m.actionRunner == nil {
+		return nil
+	}
+	repository := m.batch[index].Repository
+	request := m.batchRequest
 	runner := m.actionRunner
-	m.actionStage = actionNone
-	m.validation = "Running " + definition.Label + "..."
-	return m, func() tea.Msg {
+	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), actionTimeout)
 		defer cancel()
-		if err := runner(ctx, request, repositories); err != nil {
-			return ActionFailedMsg{Err: err}
-		}
-		return ActionCompletedMsg{Label: definition.Label, Count: len(repositories)}
+		err := runner(ctx, request, []string{repository})
+		return BatchRepositoryCompletedMsg{Index: index, Err: err}
 	}
 }
 
@@ -699,6 +782,16 @@ func (m Model) actionView() string {
 			"Value: " + value,
 			"[←/→] change  [enter] review  [esc] back",
 		})
+	case actionCustomInput:
+		lines := []string{
+			"Enter a JSON array of gh arguments with exactly one {repo} item.",
+			"> " + m.actionInput,
+		}
+		if m.validation != "" {
+			lines = append(lines, "Validation: "+m.validation)
+		}
+		lines = append(lines, "[enter] review  [esc] back")
+		return m.modalView("Custom gh argv", lines)
 	case actionReview:
 		lines := []string{
 			"Action: " + definition.Label,
@@ -724,6 +817,30 @@ func (m Model) actionView() string {
 			fmt.Sprintf("Selected repositories: %d", len(selected)),
 			"Press y to execute. Press esc to cancel.",
 		})
+	case actionResults:
+		lines := []string{"Action: " + m.batchLabel}
+		successes := 0
+		failures := 0
+		for _, item := range m.batch {
+			line := item.Repository + "  " + string(item.Status)
+			if item.Error != "" {
+				line += "  " + item.Error
+			}
+			lines = append(lines, line)
+			if item.Status == batchSuccess {
+				successes++
+			}
+			if item.Status == batchFailure {
+				failures++
+			}
+		}
+		complete := successes+failures == len(m.batch)
+		if complete {
+			lines = append(lines, fmt.Sprintf("Success: %d  Failed: %d", successes, failures), "[enter/esc] return to browser")
+		} else {
+			lines = append(lines, fmt.Sprintf("Success: %d  Failed: %d  Remaining: %d", successes, failures, len(m.batch)-successes-failures))
+		}
+		return m.modalView("Batch Results", lines)
 	default:
 		return ""
 	}
