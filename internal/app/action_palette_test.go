@@ -67,7 +67,17 @@ func TestDestructiveActionRequiresSecondConfirmationBeforeRunner(t *testing.T) {
 	model := actionModel(run)
 	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})
 	model = keyUpdate(t, model, tea.Key{Text: "g", Code: 'g'})
-	for i := 0; i < len(actions.Definitions())-1; i++ {
+	deleteIndex := -1
+	for i, definition := range actions.Definitions() {
+		if definition.Kind == actions.Delete {
+			deleteIndex = i
+			break
+		}
+	}
+	if deleteIndex < 0 {
+		t.Fatal("delete action missing")
+	}
+	for i := 0; i < deleteIndex; i++ {
 		model = keyUpdate(t, model, tea.Key{Code: tea.KeyDown})
 	}
 	model = keyUpdate(t, model, tea.Key{Code: tea.KeyEnter})
