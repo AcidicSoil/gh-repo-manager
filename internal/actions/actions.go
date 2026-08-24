@@ -2,6 +2,7 @@ package actions
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -20,6 +21,7 @@ const (
 	Discussions Kind = "discussions"
 	SyncFork    Kind = "sync-fork"
 	Delete      Kind = "delete"
+	Custom      Kind = "custom"
 )
 
 type Definition struct {
@@ -30,8 +32,9 @@ type Definition struct {
 }
 
 type Request struct {
-	Kind  Kind
-	Value string
+	Kind     Kind
+	Value    string
+	Template []string
 }
 
 type RunFunc func(context.Context, string, []string) error
@@ -50,6 +53,7 @@ var definitions = []Definition{
 	{Kind: Discussions, Label: "Discussions", Values: []string{"on", "off"}},
 	{Kind: SyncFork, Label: "Sync fork"},
 	{Kind: Delete, Label: "Delete", Destructive: true},
+	{Kind: Custom, Label: "Custom gh argv", Destructive: true},
 }
 
 func Definitions() []Definition {
@@ -103,6 +107,17 @@ func (r Request) Args(repository string) ([]string, error) {
 		return []string{"repo", "sync", repository}, nil
 	case Delete:
 		return []string{"repo", "delete", repository, "--yes"}, nil
+	case Custom:
+		if err := validateTemplate(r.Template); err != nil {
+			return nil, err
+		}
+		args := append([]string(nil), r.Template...)
+		for index, value := range args {
+			if value == "{repo}" {
+				args[index] = repository
+			}
+		}
+		return args, nil
 	default:
 		return nil, fmt.Errorf("unknown action %q", r.Kind)
 	}
@@ -144,6 +159,40 @@ func (e Executor) Execute(ctx context.Context, request Request, repositories []s
 		if err := e.run(ctx, "gh", args); err != nil {
 			return fmt.Errorf("%s: %w", repository, err)
 		}
+	}
+	return nil
+}
+
+func ParseTemplateJSON(input string) ([]string, error) {
+	var template []string
+	if err := json.Unmarshal([]byte(input), &template); err != nil {
+		return nil, fmt.Errorf("custom argv must be a JSON array of strings: %w", err)
+	}
+	if err := validateTemplate(template); err != nil {
+		return nil, err
+	}
+	return append([]string(nil), template...), nil
+}
+
+func validateTemplate(template []string) error {
+	if len(template) == 0 {
+		return fmt.Errorf("custom argv template cannot be empty")
+	}
+	if template[0] == "gh" {
+		return fmt.Errorf("custom argv must omit the gh executable")
+	}
+	placeholders := 0
+	for _, value := range template {
+		if value == "{repo}" {
+			placeholders++
+			continue
+		}
+		if strings.Contains(value, "{repo}") {
+			return fmt.Errorf("{repo} must be its own argument")
+		}
+	}
+	if placeholders != 1 {
+		return fmt.Errorf("custom argv must contain exactly one {repo} argument")
 	}
 	return nil
 }
