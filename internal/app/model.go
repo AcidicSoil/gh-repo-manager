@@ -36,9 +36,11 @@ type Model struct {
 	input      string
 	validation string
 
-	visibility visibilityFilter
-	archived   boolFilter
-	fork       boolFilter
+	visibility    visibilityFilter
+	archived      boolFilter
+	fork          boolFilter
+	sortField     sortField
+	sortDirection sortDirection
 
 	ownerIndex   int
 	pendingOwner string
@@ -211,6 +213,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.pendingOwner = ""
 		m.validation = ""
 		m.ownerIndex = m.indexForOwner(message.Owner)
+		m.cursor = 0
 		m.normalizeCursor()
 		return m, nil
 	case OwnerLoadFailedMsg:
@@ -271,6 +274,14 @@ func (m Model) handleKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.moveCursor(1)
 	case "up", "k":
 		m.moveCursor(-1)
+	case "pgdown":
+		m.movePage(1)
+	case "pgup":
+		m.movePage(-1)
+	case "home":
+		m.moveTo(0)
+	case "end":
+		m.moveTo(len(m.transformedRepositories()) - 1)
 	case " ", "space":
 		m.toggleFocused()
 	case "a":
@@ -295,14 +306,21 @@ func (m Model) handleKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.input = m.query
 		m.validation = ""
 	case "v":
-		m.visibility = (m.visibility + 1) % 3
-		m.normalizeCursor()
+		m.mutateBrowserView(func() { m.visibility = (m.visibility + 1) % 3 })
 	case "x":
-		m.archived = (m.archived + 1) % 3
-		m.normalizeCursor()
+		m.mutateBrowserView(func() { m.archived = (m.archived + 1) % 3 })
 	case "f":
-		m.fork = (m.fork + 1) % 3
-		m.normalizeCursor()
+		m.mutateBrowserView(func() { m.fork = (m.fork + 1) % 3 })
+	case "s":
+		m.mutateBrowserView(func() { m.sortField = (m.sortField + 1) % sortFieldCount })
+	case "S":
+		m.mutateBrowserView(func() {
+			if m.sortDirection == sortAscending {
+				m.sortDirection = sortDescending
+			} else {
+				m.sortDirection = sortAscending
+			}
+		})
 	case "tab", "]":
 		return m.switchOwner(1)
 	case "[":
@@ -325,12 +343,14 @@ func (m Model) handleDialogKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 				return m, nil
 			}
 		}
-		m.query = m.input
-		m.regexMode = m.dialog == dialogRegexSearch
+		nextQuery := m.input
+		nextRegexMode := m.dialog == dialogRegexSearch
+		m.mutateBrowserView(func() {
+			m.query = nextQuery
+			m.regexMode = nextRegexMode
+		})
 		m.dialog = dialogNone
 		m.validation = ""
-		m.cursor = 0
-		m.normalizeCursor()
 		return m, nil
 	case tea.KeyBackspace:
 		if m.input != "" {
@@ -867,44 +887,7 @@ func (m Model) selectedRepositoryKeys() []string {
 }
 
 func (m Model) visibleRepositories() []github.Repository {
-	result := make([]github.Repository, 0, len(m.data.Repositories))
-	var pattern *regexp.Regexp
-	if m.regexMode && m.query != "" {
-		pattern, _ = regexp.Compile(m.query)
-	}
-	plain := strings.ToLower(m.query)
-	for _, repository := range m.data.Repositories {
-		if m.visibility == visibilityPublic && repository.IsPrivate {
-			continue
-		}
-		if m.visibility == visibilityPrivate && !repository.IsPrivate {
-			continue
-		}
-		if m.archived == boolFalse && repository.IsArchived {
-			continue
-		}
-		if m.archived == boolTrue && !repository.IsArchived {
-			continue
-		}
-		if m.fork == boolFalse && repository.IsFork {
-			continue
-		}
-		if m.fork == boolTrue && !repository.IsFork {
-			continue
-		}
-		if m.query != "" {
-			haystack := repository.Owner + "/" + repository.Name + " " + repository.Description + " " + repository.URL
-			if m.regexMode {
-				if pattern == nil || !pattern.MatchString(haystack) {
-					continue
-				}
-			} else if !strings.Contains(strings.ToLower(haystack), plain) {
-				continue
-			}
-		}
-		result = append(result, repository)
-	}
-	return result
+	return m.transformedRepositories()
 }
 
 func (m *Model) moveCursor(delta int) {
