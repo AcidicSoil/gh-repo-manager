@@ -76,6 +76,19 @@ func (m Model) transformedRepositories() []github.Repository {
 	}
 	plain := strings.ToLower(m.query)
 	for _, repository := range m.data.Repositories {
+		if repository.Owner != m.data.ActiveOwner {
+			continue
+		}
+		if m.query != "" {
+			haystack := repository.Owner + "/" + repository.Name + " " + repository.Description + " " + repository.URL
+			if m.regexMode {
+				if pattern == nil || !pattern.MatchString(haystack) {
+					continue
+				}
+			} else if !strings.Contains(strings.ToLower(haystack), plain) {
+				continue
+			}
+		}
 		if m.visibility == visibilityPublic && repository.IsPrivate {
 			continue
 		}
@@ -93,16 +106,6 @@ func (m Model) transformedRepositories() []github.Repository {
 		}
 		if m.fork == boolTrue && !repository.IsFork {
 			continue
-		}
-		if m.query != "" {
-			haystack := repository.Owner + "/" + repository.Name + " " + repository.Description + " " + repository.URL
-			if m.regexMode {
-				if pattern == nil || !pattern.MatchString(haystack) {
-					continue
-				}
-			} else if !strings.Contains(strings.ToLower(haystack), plain) {
-				continue
-			}
 		}
 		result = append(result, repository)
 	}

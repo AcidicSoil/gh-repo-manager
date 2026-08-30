@@ -14,6 +14,7 @@ func TestModelViewStripsTerminalControlsFromRemoteText(t *testing.T) {
 		ActiveOwner:   "alice",
 		Organizations: []string{"acme\nspoof"},
 		Repositories: []github.Repository{{
+			Owner:       "alice",
 			Name:        "repo\x1b]8;;https://example.com\x07",
 			Description: "description\nspoof",
 		}},
