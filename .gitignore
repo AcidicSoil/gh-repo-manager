@@ -231,3 +231,6 @@ CLAUDE.local.md
 .claude/**/temp/
 # Local build output
 /gh-repo-manager
+
+# Atlas Scout local data
+/.atlas/
