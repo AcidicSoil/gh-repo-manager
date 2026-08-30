@@ -49,7 +49,7 @@ func (m Model) layout() layoutMetrics {
 		metrics.FooterRows += 6
 	}
 	if m.actionStage != actionNone {
-		metrics.FooterRows += 9
+		metrics.FooterRows += m.actionReservedRows()
 	}
 	metrics.ListCapacity = height - metrics.ListStartY - metrics.FooterRows
 	if metrics.ListCapacity < 0 {

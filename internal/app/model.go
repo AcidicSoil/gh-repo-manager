@@ -45,12 +45,13 @@ type Model struct {
 	ownerIndex   int
 	pendingOwner string
 
-	actionRunner     ActionRunFunc
-	actionStage      actionStage
-	actionIndex      int
-	actionValueIndex int
-	actionInput      string
-	customTemplate   []string
+	actionRunner       ActionRunFunc
+	actionStage        actionStage
+	actionIndex        int
+	actionValueIndex   int
+	actionInput        string
+	customTemplate     []string
+	actionResultOffset int
 
 	batch        []batchItem
 	batchRequest actions.Request
@@ -234,8 +235,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		next := message.Index + 1
 		if next < len(m.batch) {
 			m.batch[next].Status = batchRunning
+			m.ensureResultVisible(next)
 			return m, m.runBatchItem(next)
 		}
+		m.ensureResultVisible(message.Index)
 		return m, nil
 	case tea.WindowSizeMsg:
 		m.width = message.Width
@@ -464,7 +467,21 @@ func (m Model) handleActionKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		case "esc", "enter":
 			m.actionStage = actionNone
 			m.batch = nil
+			m.actionResultOffset = 0
 			m.validation = ""
+		case "down", "j":
+			m.moveResultOffset(1)
+		case "up", "k":
+			m.moveResultOffset(-1)
+		case "pgdown":
+			m.moveResultOffset(m.resultListCapacity(m.batchComplete()))
+		case "pgup":
+			m.moveResultOffset(-m.resultListCapacity(m.batchComplete()))
+		case "home":
+			m.actionResultOffset = 0
+		case "end":
+			m.actionResultOffset = len(m.batch)
+			m.clampResultOffset()
 		}
 	}
 	return m, nil
@@ -514,6 +531,7 @@ func (m Model) startAction(definition actions.Definition) (tea.Model, tea.Cmd) {
 	m.batch[0].Status = batchRunning
 	m.batchRequest = m.currentActionRequest(definition)
 	m.batchLabel = definition.Label
+	m.actionResultOffset = 0
 	m.actionStage = actionResults
 	m.validation = ""
 	return m, m.runBatchItem(0)
@@ -745,136 +763,6 @@ func (m Model) dialogView() string {
 		dialogLines[index] = prefix + dialogLines[index]
 	}
 	return strings.Join(dialogLines, "\n")
-}
-
-func (m Model) actionView() string {
-	definitions := actions.Definitions()
-	if len(definitions) == 0 {
-		return ""
-	}
-	index := m.actionIndex
-	if index < 0 || index >= len(definitions) {
-		index = 0
-	}
-	definition := definitions[index]
-	request := m.currentActionRequest(definition)
-	selected := m.selectedRepositoryKeys()
-
-	switch m.actionStage {
-	case actionPalette:
-		lines := make([]string, 0, len(definitions)+1)
-		for i, candidate := range definitions {
-			cursor := "  "
-			if i == index {
-				cursor = "> "
-			}
-			lines = append(lines, cursor+candidate.Label)
-		}
-		lines = append(lines, "[j/k] choose  [enter] continue  [esc] cancel")
-		return m.modalView("Bulk Actions", lines)
-	case actionParameter:
-		value := ""
-		if len(definition.Values) > 0 {
-			valueIndex := m.actionValueIndex
-			if valueIndex < 0 || valueIndex >= len(definition.Values) {
-				valueIndex = 0
-			}
-			value = definition.Values[valueIndex]
-		}
-		return m.modalView("Parameter", []string{
-			"Action: " + definition.Label,
-			"Value: " + value,
-			"[←/→] change  [enter] review  [esc] back",
-		})
-	case actionCustomInput:
-		lines := []string{
-			"Enter a JSON array of gh arguments with exactly one {repo} item.",
-			"> " + m.actionInput,
-		}
-		if m.validation != "" {
-			lines = append(lines, "Validation: "+m.validation)
-		}
-		lines = append(lines, "[enter] review  [esc] back")
-		return m.modalView("Custom gh argv", lines)
-	case actionReview:
-		lines := []string{
-			"Action: " + definition.Label,
-			fmt.Sprintf("Selected repositories: %d", len(selected)),
-		}
-		if request.Value != "" {
-			lines = append(lines, "Parameter: "+request.Value)
-		}
-		if len(selected) > 0 {
-			if args, err := request.Args(selected[0]); err == nil {
-				lines = append(lines, "Command: gh "+strings.Join(args, " "))
-			}
-		}
-		if definition.Destructive {
-			lines = append(lines, "[enter] continue to destructive confirmation  [esc] cancel")
-		} else {
-			lines = append(lines, "[enter] execute  [esc] cancel")
-		}
-		return m.modalView("Review Action", lines)
-	case actionConfirm:
-		return m.modalView("Confirm Destructive Action", []string{
-			"Action: " + definition.Label,
-			fmt.Sprintf("Selected repositories: %d", len(selected)),
-			"Press y to execute. Press esc to cancel.",
-		})
-	case actionResults:
-		lines := []string{"Action: " + m.batchLabel}
-		successes := 0
-		failures := 0
-		for _, item := range m.batch {
-			line := item.Repository + "  " + string(item.Status)
-			if item.Error != "" {
-				line += "  " + item.Error
-			}
-			lines = append(lines, line)
-			if item.Status == batchSuccess {
-				successes++
-			}
-			if item.Status == batchFailure {
-				failures++
-			}
-		}
-		complete := successes+failures == len(m.batch)
-		if complete {
-			lines = append(lines, fmt.Sprintf("Success: %d  Failed: %d", successes, failures), "[enter/esc] return to browser")
-		} else {
-			lines = append(lines, fmt.Sprintf("Success: %d  Failed: %d  Remaining: %d", successes, failures, len(m.batch)-successes-failures))
-		}
-		return m.modalView("Batch Results", lines)
-	default:
-		return ""
-	}
-}
-
-func (m Model) modalView(title string, lines []string) string {
-	width := 96
-	if effective := m.effectiveWidth(); width > effective-4 {
-		width = effective - 4
-	}
-	if width < 30 {
-		width = 30
-	}
-	inner := width - 2
-	border := strings.Repeat("─", width-2)
-	result := []string{
-		"┌" + border + "┐",
-		"│" + padDisplay(" "+title, inner) + "│",
-	}
-	for _, line := range lines {
-		for _, wrapped := range wrapDisplay(line, inner-2) {
-			result = append(result, "│"+padDisplay(" "+wrapped, inner)+"│")
-		}
-	}
-	result = append(result, "└"+border+"┘")
-	prefix := strings.Repeat(" ", maxInt(0, (m.effectiveWidth()-width)/2))
-	for i := range result {
-		result[i] = prefix + result[i]
-	}
-	return strings.Join(result, "\n")
 }
 
 func (m Model) selectedRepositoryKeys() []string {
