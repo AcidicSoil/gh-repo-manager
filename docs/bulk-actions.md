@@ -34,6 +34,23 @@ The action palette currently provides:
 
 The app previews built-in operations before execution. Delete and custom operations are marked destructive and require the additional confirmation used by the action flow.
 
+## Authentication requirements
+
+Bulk actions use the same active GitHub CLI authentication context as repository discovery. A normal browser-based `gh auth login` supplies GitHub CLI's baseline scopes (`repo`, `read:org`, and `gist`), but GitHub CLI documents one additional requirement for the built-in action set: repository deletion requires the `delete_repo` OAuth scope.
+
+For a stored GitHub CLI login, enable that scope before using **Delete**:
+
+```sh
+gh auth refresh -h github.com -s delete_repo
+gh auth status
+```
+
+The scope only authorizes the CLI to request deletion; GitHub still checks whether the signed-in account has permission to delete each selected repository.
+
+If `gh` is authenticated through `GH_TOKEN`, `GITHUB_TOKEN`, or another externally supplied token, the token itself must already have the permissions required by the requested operation. `gh auth refresh` changes GitHub CLI's stored credentials, not an externally supplied token.
+
+Custom operations are intentionally open-ended and can invoke commands that require scopes beyond the built-in action set. Verify the requirements of the selected `gh` command before confirming a custom mutation. The TUI does not silently broaden authentication scopes.
+
 ## Custom GitHub CLI operations
 
 Custom operations let you apply another `gh` command to every selected repository without adding a new built-in action. Enter a JSON array of arguments **without** the `gh` executable. The array must contain exactly one `{repo}` item, and `{repo}` must be its own argument.
