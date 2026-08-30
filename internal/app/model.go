@@ -136,9 +136,8 @@ type BatchRepositoryCompletedMsg struct {
 }
 
 const (
-	loadTimeout    = 30 * time.Second
-	actionTimeout  = 2 * time.Minute
-	repoListStartY = 2
+	loadTimeout   = 30 * time.Second
+	actionTimeout = 2 * time.Minute
 )
 
 func NewLoadingModel(loader LoadFunc) Model {
@@ -217,7 +216,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case OwnerLoadFailedMsg:
 		m.pendingOwner = ""
 		m.ownerIndex = m.indexForOwner(m.data.ActiveOwner)
-		m.validation = fmt.Sprintf("Unable to load %s: %v", safeText(message.Owner), message.Err)
+		m.validation = safeText(fmt.Sprintf("Unable to load %s: %v", safeText(message.Owner), message.Err))
 		return m, nil
 	case BatchRepositoryCompletedMsg:
 		if message.Index < 0 || message.Index >= len(m.batch) {
@@ -516,12 +515,13 @@ func (m Model) runBatchItem(index int) tea.Cmd {
 }
 
 func (m *Model) handleMouse(mouse tea.Mouse) {
-	if mouse.Button != tea.MouseLeft || mouse.X < 0 || mouse.X >= m.leftWidth() {
+	metrics := m.layout()
+	if metrics.TooSmall || mouse.Button != tea.MouseLeft || mouse.X < 0 || mouse.X >= metrics.LeftWidth {
 		return
 	}
 	visible := m.visibleRepositories()
 	start, displayed := m.viewport(visible)
-	index := mouse.Y - repoListStartY
+	index := mouse.Y - metrics.ListStartY
 	if index < 0 || index >= len(displayed) {
 		return
 	}
@@ -570,31 +570,41 @@ func (m Model) View() tea.View {
 }
 
 func (m Model) loadedView() string {
-	visible := m.visibleRepositories()
-	leftWidth := m.leftWidth()
-	rightWidth := m.effectiveWidth() - leftWidth - 3
-	if rightWidth < 24 {
-		rightWidth = 24
+	metrics := m.layout()
+	if metrics.TooSmall {
+		message := fmt.Sprintf("Resize terminal to %dx%d", minTerminalWidth, minTerminalHeight)
+		return clipDisplay(message, metrics.Width) + "\n"
 	}
-
+	visible := m.visibleRepositories()
 	owners := strings.Join(m.ownerNames(), ", ")
 	top := fmt.Sprintf("gh-repo-manager  Owner: %s  Owners: %s", safeText(m.data.ActiveOwner), safeText(owners))
 	if m.pendingOwner != "" {
 		top += "  Loading: " + safeText(m.pendingOwner)
 	}
 
-	lines := []string{clip(top, m.effectiveWidth())}
-	lines = append(lines, columns("Repositories", "Details", leftWidth, rightWidth))
+	lines := []string{clipDisplay(top, metrics.Width)}
+	if metrics.Wide {
+		lines = append(lines, columns("Repositories", "Details", metrics.LeftWidth, metrics.RightWidth))
+	} else {
+		lines = append(lines, clipDisplay("Repositories", metrics.Width))
+	}
 
 	start, displayed := m.viewport(visible)
-	details := m.detailLines(visible)
-	capacity := m.listCapacity()
-	rowCount := len(displayed)
-	if detailCount := minInt(len(details), capacity); detailCount > rowCount {
-		rowCount = detailCount
+	var details []string
+	if metrics.Wide {
+		details = m.detailLines(visible)
 	}
-	if rowCount == 0 {
+	rowCount := len(displayed)
+	if metrics.Wide {
+		if detailCount := minInt(len(details), metrics.ListCapacity); detailCount > rowCount {
+			rowCount = detailCount
+		}
+	}
+	if rowCount == 0 && metrics.ListCapacity > 0 {
 		rowCount = 1
+	}
+	if rowCount > metrics.ListCapacity {
+		rowCount = metrics.ListCapacity
 	}
 	for index := 0; index < rowCount; index++ {
 		left := ""
@@ -616,16 +626,19 @@ func (m Model) loadedView() string {
 		if index < len(details) {
 			right = details[index]
 		}
-		lines = append(lines, columns(left, right, leftWidth, rightWidth))
+		if metrics.Wide {
+			lines = append(lines, columns(left, right, metrics.LeftWidth, metrics.RightWidth))
+		} else {
+			lines = append(lines, clipDisplay(left, metrics.Width))
+		}
 	}
-
 	footer := fmt.Sprintf(
 		"Visible: %d  Selected: %d  Visibility: %s  Archived: %s  Fork: %s  Search: %s  [j/k] move [space] select [a] all [c] clear [g] actions [/] search [r] regex [tab] owner [q] quit",
 		len(visible), len(m.selected), m.visibilityLabel(), m.archivedLabel(), m.forkLabel(), m.searchLabel(),
 	)
-	lines = append(lines, clip(footer, m.effectiveWidth()))
+	lines = append(lines, clipDisplay(footer, metrics.Width))
 	if m.validation != "" {
-		lines = append(lines, clip(m.validation, m.effectiveWidth()))
+		lines = append(lines, clipDisplay(m.validation, metrics.Width))
 	}
 	if m.dialog != dialogNone {
 		lines = append(lines, "", m.dialogView())
@@ -637,41 +650,15 @@ func (m Model) loadedView() string {
 }
 
 func (m Model) listCapacity() int {
-	if m.height <= 0 {
-		return 12
-	}
-	capacity := m.height - 4
-	if m.validation != "" {
-		capacity--
-	}
-	if m.dialog != dialogNone {
-		capacity -= 5
-	}
-	if m.actionStage != actionNone {
-		capacity -= 8
-	}
-	if capacity < 3 {
-		capacity = 3
-	}
-	return capacity
+	return m.layout().ListCapacity
 }
 
 func (m Model) viewport(visible []github.Repository) (int, []github.Repository) {
-	if len(visible) == 0 {
+	start, end := viewportBounds(len(visible), m.cursor, m.listCapacity())
+	if start == end {
 		return 0, nil
 	}
-	capacity := m.listCapacity()
-	if capacity >= len(visible) {
-		return 0, visible
-	}
-	start := 0
-	if m.cursor >= capacity {
-		start = m.cursor - capacity + 1
-	}
-	if maxStart := len(visible) - capacity; start > maxStart {
-		start = maxStart
-	}
-	return start, visible[start : start+capacity]
+	return start, visible[start:end]
 }
 
 func (m Model) detailLines(visible []github.Repository) []string {
@@ -724,16 +711,13 @@ func (m Model) dialogView() string {
 	}
 	inner := width - 2
 	content := "> " + m.input
-	if len([]rune(content)) > inner-2 {
-		content = clip(content, inner-2)
-	}
 	top := "┌" + strings.Repeat("─", width-2) + "┐"
-	titleLine := "│" + pad(" "+title, inner) + "│"
-	inputLine := "│" + pad(" "+content, inner) + "│"
+	titleLine := "│" + padDisplay(" "+title, inner) + "│"
+	inputLine := "│" + padDisplay(" "+content, inner) + "│"
 	bottom := "└" + strings.Repeat("─", width-2) + "┘"
 	dialogLines := []string{top, titleLine, inputLine}
 	if m.validation != "" {
-		dialogLines = append(dialogLines, "│"+pad(" "+clip(m.validation, inner-2), inner)+"│")
+		dialogLines = append(dialogLines, "│"+padDisplay(" "+clipDisplay(m.validation, inner-2), inner)+"│")
 	}
 	dialogLines = append(dialogLines, bottom)
 	prefix := strings.Repeat(" ", maxInt(0, (m.effectiveWidth()-width)/2))
@@ -858,11 +842,11 @@ func (m Model) modalView(title string, lines []string) string {
 	border := strings.Repeat("─", width-2)
 	result := []string{
 		"┌" + border + "┐",
-		"│" + pad(" "+title, inner) + "│",
+		"│" + padDisplay(" "+title, inner) + "│",
 	}
 	for _, line := range lines {
-		for _, wrapped := range wrapWords(line, inner-2) {
-			result = append(result, "│"+pad(" "+wrapped, inner)+"│")
+		for _, wrapped := range wrapDisplay(line, inner-2) {
+			result = append(result, "│"+padDisplay(" "+wrapped, inner)+"│")
 		}
 	}
 	result = append(result, "└"+border+"┘")
@@ -871,32 +855,6 @@ func (m Model) modalView(title string, lines []string) string {
 		result[i] = prefix + result[i]
 	}
 	return strings.Join(result, "\n")
-}
-
-func wrapWords(value string, width int) []string {
-	if width <= 0 {
-		return []string{""}
-	}
-	words := strings.Fields(value)
-	if len(words) == 0 {
-		return []string{""}
-	}
-	lines := []string{}
-	current := ""
-	for _, word := range words {
-		if current == "" {
-			current = word
-			continue
-		}
-		if len([]rune(current))+1+len([]rune(word)) <= width {
-			current += " " + word
-			continue
-		}
-		lines = append(lines, current)
-		current = word
-	}
-	lines = append(lines, current)
-	return lines
 }
 
 func (m Model) selectedRepositoryKeys() []string {
@@ -1088,44 +1046,19 @@ func (m Model) searchLabel() string {
 }
 
 func (m Model) effectiveWidth() int {
-	if m.width >= 60 {
-		return m.width
-	}
-	return 100
+	return m.layout().Width
 }
 
 func (m Model) leftWidth() int {
-	width := m.effectiveWidth() * 52 / 100
-	if width < 30 {
-		return 30
-	}
-	return width
+	return m.layout().LeftWidth
 }
 
 func columns(left, right string, leftWidth, rightWidth int) string {
-	return pad(clip(left, leftWidth), leftWidth) + " │ " + clip(right, rightWidth)
-}
-
-func pad(value string, width int) string {
-	runes := []rune(value)
-	if len(runes) >= width {
-		return string(runes[:width])
+	leftColumn := padDisplay(clipDisplay(left, leftWidth), leftWidth)
+	if rightWidth <= 0 {
+		return leftColumn
 	}
-	return value + strings.Repeat(" ", width-len(runes))
-}
-
-func clip(value string, width int) string {
-	if width <= 0 {
-		return ""
-	}
-	runes := []rune(value)
-	if len(runes) <= width {
-		return value
-	}
-	if width == 1 {
-		return string(runes[:1])
-	}
-	return string(runes[:width-1]) + "…"
+	return leftColumn + " │ " + clipDisplay(right, rightWidth)
 }
 
 func maxInt(left, right int) int {

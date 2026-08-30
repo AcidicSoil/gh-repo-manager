@@ -141,13 +141,13 @@ func TestBrowserViewportFollowsCursorWithinTerminalHeight(t *testing.T) {
 		data.Repositories = append(data.Repositories, github.Repository{Owner: "alice", Name: fmt.Sprintf("repo-%02d", i)})
 	}
 	model := NewModel(data)
-	updated, _ := model.Update(tea.WindowSizeMsg{Width: 100, Height: 8})
+	updated, _ := model.Update(tea.WindowSizeMsg{Width: 100, Height: 12})
 	model = updated.(Model)
-	for i := 0; i < 8; i++ {
+	for i := 0; i < 10; i++ {
 		model = keyUpdate(t, model, tea.Key{Code: tea.KeyDown})
 	}
 	view := model.View().Content
-	if !strings.Contains(view, "repo-08") {
+	if !strings.Contains(view, "repo-10") {
 		t.Fatalf("focused repo missing after scroll: %q", view)
 	}
 	if strings.Contains(view, "repo-00") {
