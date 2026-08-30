@@ -1,0 +1,294 @@
+package app
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/AcidicSoil/gh-repo-manager/internal/actions"
+)
+
+const (
+	minimumModalHeight = 8
+	maximumModalHeight = 14
+)
+
+func (m Model) modalHeight() int {
+	height := m.height
+	if height <= 0 {
+		height = 24
+	}
+	modalHeight := height - 4
+	if modalHeight < minimumModalHeight {
+		modalHeight = minimumModalHeight
+	}
+	if modalHeight > maximumModalHeight {
+		modalHeight = maximumModalHeight
+	}
+	if modalHeight > height {
+		modalHeight = height
+	}
+	return modalHeight
+}
+
+func (m Model) modalCapacity() int {
+	capacity := m.modalHeight() - 3
+	if capacity < 1 {
+		return 1
+	}
+	return capacity
+}
+
+func (m Model) actionReservedRows() int {
+	return m.modalHeight() + 1 // blank separator + modal
+}
+
+func modalSlice(lines []string, focus, capacity int) (int, []string) {
+	if len(lines) == 0 || capacity <= 0 {
+		return 0, nil
+	}
+	if capacity >= len(lines) {
+		return 0, lines
+	}
+	if focus < 0 {
+		focus = 0
+	}
+	if focus >= len(lines) {
+		focus = len(lines) - 1
+	}
+	start := 0
+	if focus >= capacity {
+		start = focus - capacity + 1
+	}
+	if maxStart := len(lines) - capacity; start > maxStart {
+		start = maxStart
+	}
+	return start, lines[start : start+capacity]
+}
+
+func (m Model) resultListCapacity(complete bool) int {
+	fixed := 2 // action + progress summary
+	if complete {
+		fixed++
+	}
+	capacity := m.modalCapacity() - fixed
+	if capacity < 1 {
+		return 1
+	}
+	return capacity
+}
+
+func (m Model) batchComplete() bool {
+	if len(m.batch) == 0 {
+		return true
+	}
+	for _, item := range m.batch {
+		if item.Status != batchSuccess && item.Status != batchFailure {
+			return false
+		}
+	}
+	return true
+}
+
+func (m *Model) clampResultOffset() {
+	capacity := m.resultListCapacity(m.batchComplete())
+	maxOffset := len(m.batch) - capacity
+	if maxOffset < 0 {
+		maxOffset = 0
+	}
+	if m.actionResultOffset < 0 {
+		m.actionResultOffset = 0
+	}
+	if m.actionResultOffset > maxOffset {
+		m.actionResultOffset = maxOffset
+	}
+}
+
+func (m *Model) moveResultOffset(delta int) {
+	m.actionResultOffset += delta
+	m.clampResultOffset()
+}
+
+func (m *Model) ensureResultVisible(index int) {
+	capacity := m.resultListCapacity(m.batchComplete())
+	if index < m.actionResultOffset {
+		m.actionResultOffset = index
+	} else if index >= m.actionResultOffset+capacity {
+		m.actionResultOffset = index - capacity + 1
+	}
+	m.clampResultOffset()
+}
+
+func (m Model) actionView() string {
+	definitions := actions.Definitions()
+	if len(definitions) == 0 {
+		return ""
+	}
+	index := m.actionIndex
+	if index < 0 || index >= len(definitions) {
+		index = 0
+	}
+	definition := definitions[index]
+	request := m.currentActionRequest(definition)
+	selected := m.selectedRepositoryKeys()
+
+	switch m.actionStage {
+	case actionPalette:
+		labels := make([]string, len(definitions))
+		for i, candidate := range definitions {
+			labels[i] = candidate.Label
+		}
+		listCapacity := m.modalCapacity() - 1
+		if listCapacity < 1 {
+			listCapacity = 1
+		}
+		start, visible := modalSlice(labels, index, listCapacity)
+		lines := make([]string, 0, len(visible)+1)
+		for i, label := range visible {
+			cursor := "  "
+			if start+i == index {
+				cursor = "> "
+			}
+			lines = append(lines, cursor+label)
+		}
+		lines = append(lines, "[j/k] choose  [enter] continue  [esc] cancel")
+		return m.modalView("Bulk Actions", lines)
+	case actionParameter:
+		value := ""
+		if len(definition.Values) > 0 {
+			valueIndex := m.actionValueIndex
+			if valueIndex < 0 || valueIndex >= len(definition.Values) {
+				valueIndex = 0
+			}
+			value = definition.Values[valueIndex]
+		}
+		return m.modalView("Parameter", []string{
+			"Action: " + definition.Label,
+			"Value: " + value,
+			"[←/→] change  [enter] review  [esc] back",
+		})
+	case actionCustomInput:
+		lines := []string{
+			"Enter a JSON array of gh arguments with exactly one {repo} item.",
+			"> " + m.actionInput,
+		}
+		if m.validation != "" {
+			lines = append(lines, "Validation: "+m.validation)
+		}
+		lines = append(lines, "[enter] review  [esc] back")
+		return m.modalView("Custom gh argv", lines)
+	case actionReview:
+		lines := []string{
+			"Action: " + definition.Label,
+			fmt.Sprintf("Selected repositories: %d", len(selected)),
+		}
+		if request.Value != "" {
+			lines = append(lines, "Parameter: "+request.Value)
+		}
+		if len(selected) > 0 {
+			if args, err := request.Args(selected[0]); err == nil {
+				lines = append(lines, "Command: gh "+strings.Join(args, " "))
+			}
+		}
+		if definition.Destructive {
+			lines = append(lines, "[enter] continue to destructive confirmation  [esc] cancel")
+		} else {
+			lines = append(lines, "[enter] execute  [esc] cancel")
+		}
+		return m.modalView("Review Action", lines)
+	case actionConfirm:
+		return m.modalView("Confirm Destructive Action", []string{
+			"Action: " + definition.Label,
+			fmt.Sprintf("Selected repositories: %d", len(selected)),
+			"Press y to execute. Press esc to cancel.",
+		})
+	case actionResults:
+		return m.batchResultsView()
+	default:
+		return ""
+	}
+}
+
+func (m Model) batchResultsView() string {
+	successes := 0
+	failures := 0
+	for _, item := range m.batch {
+		if item.Status == batchSuccess {
+			successes++
+		} else if item.Status == batchFailure {
+			failures++
+		}
+	}
+	complete := successes+failures == len(m.batch)
+	progress := successes + failures
+	if !complete && len(m.batch) > 0 {
+		progress++
+	}
+	if progress > len(m.batch) {
+		progress = len(m.batch)
+	}
+	lines := []string{
+		"Action: " + m.batchLabel,
+		fmt.Sprintf("Progress: %d/%d  Success: %d  Failed: %d", progress, len(m.batch), successes, failures),
+	}
+
+	capacity := m.resultListCapacity(complete)
+	offset := m.actionResultOffset
+	maxOffset := len(m.batch) - capacity
+	if maxOffset < 0 {
+		maxOffset = 0
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	if offset > maxOffset {
+		offset = maxOffset
+	}
+	end := offset + capacity
+	if end > len(m.batch) {
+		end = len(m.batch)
+	}
+	for _, item := range m.batch[offset:end] {
+		line := item.Repository + "  " + string(item.Status)
+		if item.Error != "" {
+			line += "  " + item.Error
+		}
+		lines = append(lines, line)
+	}
+	if complete {
+		lines = append(lines, "[enter/esc] return  [j/k pgup/pgdown home/end] scroll")
+	}
+	return m.modalView("Batch Results", lines)
+}
+
+func (m Model) modalView(title string, lines []string) string {
+	width := 96
+	if effective := m.effectiveWidth(); width > effective-4 {
+		width = effective - 4
+	}
+	if width < 30 {
+		width = 30
+	}
+	inner := width - 2
+	wrapped := make([]string, 0, len(lines))
+	for _, line := range lines {
+		wrapped = append(wrapped, wrapDisplay(line, inner-2)...)
+	}
+	if capacity := m.modalCapacity(); len(wrapped) > capacity {
+		wrapped = wrapped[:capacity]
+	}
+
+	border := strings.Repeat("─", width-2)
+	result := []string{
+		"┌" + border + "┐",
+		"│" + padDisplay(" "+title, inner) + "│",
+	}
+	for _, line := range wrapped {
+		result = append(result, "│"+padDisplay(" "+line, inner)+"│")
+	}
+	result = append(result, "└"+border+"┘")
+	prefix := strings.Repeat(" ", maxInt(0, (m.effectiveWidth()-width)/2))
+	for i := range result {
+		result[i] = prefix + result[i]
+	}
+	return strings.Join(result, "\n")
+}

@@ -36,19 +36,22 @@ type Model struct {
 	input      string
 	validation string
 
-	visibility visibilityFilter
-	archived   boolFilter
-	fork       boolFilter
+	visibility    visibilityFilter
+	archived      boolFilter
+	fork          boolFilter
+	sortField     sortField
+	sortDirection sortDirection
 
 	ownerIndex   int
 	pendingOwner string
 
-	actionRunner     ActionRunFunc
-	actionStage      actionStage
-	actionIndex      int
-	actionValueIndex int
-	actionInput      string
-	customTemplate   []string
+	actionRunner       ActionRunFunc
+	actionStage        actionStage
+	actionIndex        int
+	actionValueIndex   int
+	actionInput        string
+	customTemplate     []string
+	actionResultOffset int
 
 	batch        []batchItem
 	batchRequest actions.Request
@@ -69,6 +72,7 @@ const (
 	dialogNone dialogMode = iota
 	dialogPlainSearch
 	dialogRegexSearch
+	dialogHelp
 )
 
 type actionStage uint8
@@ -136,9 +140,8 @@ type BatchRepositoryCompletedMsg struct {
 }
 
 const (
-	loadTimeout    = 30 * time.Second
-	actionTimeout  = 2 * time.Minute
-	repoListStartY = 2
+	loadTimeout   = 30 * time.Second
+	actionTimeout = 2 * time.Minute
 )
 
 func NewLoadingModel(loader LoadFunc) Model {
@@ -212,12 +215,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.pendingOwner = ""
 		m.validation = ""
 		m.ownerIndex = m.indexForOwner(message.Owner)
+		m.cursor = 0
 		m.normalizeCursor()
 		return m, nil
 	case OwnerLoadFailedMsg:
 		m.pendingOwner = ""
 		m.ownerIndex = m.indexForOwner(m.data.ActiveOwner)
-		m.validation = fmt.Sprintf("Unable to load %s: %v", safeText(message.Owner), message.Err)
+		m.validation = safeText(fmt.Sprintf("Unable to load %s: %v", safeText(message.Owner), message.Err))
 		return m, nil
 	case BatchRepositoryCompletedMsg:
 		if message.Index < 0 || message.Index >= len(m.batch) {
@@ -232,8 +236,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		next := message.Index + 1
 		if next < len(m.batch) {
 			m.batch[next].Status = batchRunning
+			m.ensureResultVisible(next)
 			return m, m.runBatchItem(next)
 		}
+		m.ensureResultVisible(message.Index)
 		return m, nil
 	case tea.WindowSizeMsg:
 		m.width = message.Width
@@ -272,6 +278,14 @@ func (m Model) handleKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.moveCursor(1)
 	case "up", "k":
 		m.moveCursor(-1)
+	case "pgdown":
+		m.movePage(1)
+	case "pgup":
+		m.movePage(-1)
+	case "home":
+		m.moveTo(0)
+	case "end":
+		m.moveTo(len(m.transformedRepositories()) - 1)
 	case " ", "space":
 		m.toggleFocused()
 	case "a":
@@ -295,15 +309,25 @@ func (m Model) handleKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.dialog = dialogRegexSearch
 		m.input = m.query
 		m.validation = ""
+	case "?":
+		m.dialog = dialogHelp
+		m.validation = ""
 	case "v":
-		m.visibility = (m.visibility + 1) % 3
-		m.normalizeCursor()
+		m.mutateBrowserView(func() { m.visibility = (m.visibility + 1) % 3 })
 	case "x":
-		m.archived = (m.archived + 1) % 3
-		m.normalizeCursor()
+		m.mutateBrowserView(func() { m.archived = (m.archived + 1) % 3 })
 	case "f":
-		m.fork = (m.fork + 1) % 3
-		m.normalizeCursor()
+		m.mutateBrowserView(func() { m.fork = (m.fork + 1) % 3 })
+	case "s":
+		m.mutateBrowserView(func() { m.sortField = (m.sortField + 1) % sortFieldCount })
+	case "S":
+		m.mutateBrowserView(func() {
+			if m.sortDirection == sortAscending {
+				m.sortDirection = sortDescending
+			} else {
+				m.sortDirection = sortAscending
+			}
+		})
 	case "tab", "]":
 		return m.switchOwner(1)
 	case "[":
@@ -314,6 +338,12 @@ func (m Model) handleKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 func (m Model) handleDialogKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	key := message.Key()
+	if m.dialog == dialogHelp {
+		if key.Code == tea.KeyEsc {
+			m.dialog = dialogNone
+		}
+		return m, nil
+	}
 	switch key.Code {
 	case tea.KeyEsc:
 		m.dialog = dialogNone
@@ -326,12 +356,14 @@ func (m Model) handleDialogKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 				return m, nil
 			}
 		}
-		m.query = m.input
-		m.regexMode = m.dialog == dialogRegexSearch
+		nextQuery := m.input
+		nextRegexMode := m.dialog == dialogRegexSearch
+		m.mutateBrowserView(func() {
+			m.query = nextQuery
+			m.regexMode = nextRegexMode
+		})
 		m.dialog = dialogNone
 		m.validation = ""
-		m.cursor = 0
-		m.normalizeCursor()
 		return m, nil
 	case tea.KeyBackspace:
 		if m.input != "" {
@@ -445,7 +477,21 @@ func (m Model) handleActionKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		case "esc", "enter":
 			m.actionStage = actionNone
 			m.batch = nil
+			m.actionResultOffset = 0
 			m.validation = ""
+		case "down", "j":
+			m.moveResultOffset(1)
+		case "up", "k":
+			m.moveResultOffset(-1)
+		case "pgdown":
+			m.moveResultOffset(m.resultListCapacity(m.batchComplete()))
+		case "pgup":
+			m.moveResultOffset(-m.resultListCapacity(m.batchComplete()))
+		case "home":
+			m.actionResultOffset = 0
+		case "end":
+			m.actionResultOffset = len(m.batch)
+			m.clampResultOffset()
 		}
 	}
 	return m, nil
@@ -495,6 +541,7 @@ func (m Model) startAction(definition actions.Definition) (tea.Model, tea.Cmd) {
 	m.batch[0].Status = batchRunning
 	m.batchRequest = m.currentActionRequest(definition)
 	m.batchLabel = definition.Label
+	m.actionResultOffset = 0
 	m.actionStage = actionResults
 	m.validation = ""
 	return m, m.runBatchItem(0)
@@ -516,16 +563,15 @@ func (m Model) runBatchItem(index int) tea.Cmd {
 }
 
 func (m *Model) handleMouse(mouse tea.Mouse) {
-	if mouse.Button != tea.MouseLeft || mouse.X < 0 || mouse.X >= m.leftWidth() {
+	metrics := m.layout()
+	if metrics.TooSmall || mouse.Button != tea.MouseLeft || mouse.X < 0 || mouse.X >= metrics.LeftWidth {
 		return
 	}
-	visible := m.visibleRepositories()
-	start, displayed := m.viewport(visible)
-	index := mouse.Y - repoListStartY
-	if index < 0 || index >= len(displayed) {
+	index, ok := m.repositoryRowAtMouseY(mouse.Y)
+	if !ok {
 		return
 	}
-	m.cursor = start + index
+	m.cursor = index
 	m.toggleFocused()
 }
 
@@ -570,31 +616,43 @@ func (m Model) View() tea.View {
 }
 
 func (m Model) loadedView() string {
-	visible := m.visibleRepositories()
-	leftWidth := m.leftWidth()
-	rightWidth := m.effectiveWidth() - leftWidth - 3
-	if rightWidth < 24 {
-		rightWidth = 24
+	metrics := m.layout()
+	if metrics.TooSmall {
+		return m.undersizedView()
 	}
-
+	if m.dialog == dialogHelp {
+		return m.dialogView() + "\n"
+	}
+	visible := m.visibleRepositories()
 	owners := strings.Join(m.ownerNames(), ", ")
 	top := fmt.Sprintf("gh-repo-manager  Owner: %s  Owners: %s", safeText(m.data.ActiveOwner), safeText(owners))
 	if m.pendingOwner != "" {
 		top += "  Loading: " + safeText(m.pendingOwner)
 	}
 
-	lines := []string{clip(top, m.effectiveWidth())}
-	lines = append(lines, columns("Repositories", "Details", leftWidth, rightWidth))
+	lines := []string{clipDisplay(top, metrics.Width)}
+	if metrics.Wide {
+		lines = append(lines, columns("Repositories", "Details", metrics.LeftWidth, metrics.RightWidth))
+	} else {
+		lines = append(lines, clipDisplay("Repositories", metrics.Width))
+	}
 
 	start, displayed := m.viewport(visible)
-	details := m.detailLines(visible)
-	capacity := m.listCapacity()
-	rowCount := len(displayed)
-	if detailCount := minInt(len(details), capacity); detailCount > rowCount {
-		rowCount = detailCount
+	var details []string
+	if metrics.Wide {
+		details = m.detailLines(visible)
 	}
-	if rowCount == 0 {
+	rowCount := len(displayed)
+	if metrics.Wide {
+		if detailCount := minInt(len(details), metrics.ListCapacity); detailCount > rowCount {
+			rowCount = detailCount
+		}
+	}
+	if rowCount == 0 && metrics.ListCapacity > 0 {
 		rowCount = 1
+	}
+	if rowCount > metrics.ListCapacity {
+		rowCount = metrics.ListCapacity
 	}
 	for index := 0; index < rowCount; index++ {
 		left := ""
@@ -616,16 +674,19 @@ func (m Model) loadedView() string {
 		if index < len(details) {
 			right = details[index]
 		}
-		lines = append(lines, columns(left, right, leftWidth, rightWidth))
+		if metrics.Wide {
+			lines = append(lines, columns(left, right, metrics.LeftWidth, metrics.RightWidth))
+		} else {
+			lines = append(lines, clipDisplay(left, metrics.Width))
+		}
 	}
-
-	footer := fmt.Sprintf(
-		"Visible: %d  Selected: %d  Visibility: %s  Archived: %s  Fork: %s  Search: %s  [j/k] move [space] select [a] all [c] clear [g] actions [/] search [r] regex [tab] owner [q] quit",
-		len(visible), len(m.selected), m.visibilityLabel(), m.archivedLabel(), m.forkLabel(), m.searchLabel(),
-	)
-	lines = append(lines, clip(footer, m.effectiveWidth()))
+	status := m.statusLines()
+	if m.statusRowCount() == 1 {
+		status = status[:1]
+	}
+	lines = append(lines, status...)
 	if m.validation != "" {
-		lines = append(lines, clip(m.validation, m.effectiveWidth()))
+		lines = append(lines, clipDisplay(m.validation, metrics.Width))
 	}
 	if m.dialog != dialogNone {
 		lines = append(lines, "", m.dialogView())
@@ -637,41 +698,15 @@ func (m Model) loadedView() string {
 }
 
 func (m Model) listCapacity() int {
-	if m.height <= 0 {
-		return 12
-	}
-	capacity := m.height - 4
-	if m.validation != "" {
-		capacity--
-	}
-	if m.dialog != dialogNone {
-		capacity -= 5
-	}
-	if m.actionStage != actionNone {
-		capacity -= 8
-	}
-	if capacity < 3 {
-		capacity = 3
-	}
-	return capacity
+	return m.layout().ListCapacity
 }
 
 func (m Model) viewport(visible []github.Repository) (int, []github.Repository) {
-	if len(visible) == 0 {
+	start, end := viewportBounds(len(visible), m.cursor, m.listCapacity())
+	if start == end {
 		return 0, nil
 	}
-	capacity := m.listCapacity()
-	if capacity >= len(visible) {
-		return 0, visible
-	}
-	start := 0
-	if m.cursor >= capacity {
-		start = m.cursor - capacity + 1
-	}
-	if maxStart := len(visible) - capacity; start > maxStart {
-		start = maxStart
-	}
-	return start, visible[start : start+capacity]
+	return start, visible[start:end]
 }
 
 func (m Model) detailLines(visible []github.Repository) []string {
@@ -711,6 +746,9 @@ func (m Model) detailLines(visible []github.Repository) []string {
 }
 
 func (m Model) dialogView() string {
+	if m.dialog == dialogHelp {
+		return m.modalView("Help", m.helpLines())
+	}
 	title := "Search"
 	if m.dialog == dialogRegexSearch {
 		title = "Regex Search"
@@ -724,16 +762,13 @@ func (m Model) dialogView() string {
 	}
 	inner := width - 2
 	content := "> " + m.input
-	if len([]rune(content)) > inner-2 {
-		content = clip(content, inner-2)
-	}
 	top := "┌" + strings.Repeat("─", width-2) + "┐"
-	titleLine := "│" + pad(" "+title, inner) + "│"
-	inputLine := "│" + pad(" "+content, inner) + "│"
+	titleLine := "│" + padDisplay(" "+title, inner) + "│"
+	inputLine := "│" + padDisplay(" "+content, inner) + "│"
 	bottom := "└" + strings.Repeat("─", width-2) + "┘"
 	dialogLines := []string{top, titleLine, inputLine}
 	if m.validation != "" {
-		dialogLines = append(dialogLines, "│"+pad(" "+clip(m.validation, inner-2), inner)+"│")
+		dialogLines = append(dialogLines, "│"+padDisplay(" "+clipDisplay(m.validation, inner-2), inner)+"│")
 	}
 	dialogLines = append(dialogLines, bottom)
 	prefix := strings.Repeat(" ", maxInt(0, (m.effectiveWidth()-width)/2))
@@ -741,162 +776,6 @@ func (m Model) dialogView() string {
 		dialogLines[index] = prefix + dialogLines[index]
 	}
 	return strings.Join(dialogLines, "\n")
-}
-
-func (m Model) actionView() string {
-	definitions := actions.Definitions()
-	if len(definitions) == 0 {
-		return ""
-	}
-	index := m.actionIndex
-	if index < 0 || index >= len(definitions) {
-		index = 0
-	}
-	definition := definitions[index]
-	request := m.currentActionRequest(definition)
-	selected := m.selectedRepositoryKeys()
-
-	switch m.actionStage {
-	case actionPalette:
-		lines := make([]string, 0, len(definitions)+1)
-		for i, candidate := range definitions {
-			cursor := "  "
-			if i == index {
-				cursor = "> "
-			}
-			lines = append(lines, cursor+candidate.Label)
-		}
-		lines = append(lines, "[j/k] choose  [enter] continue  [esc] cancel")
-		return m.modalView("Bulk Actions", lines)
-	case actionParameter:
-		value := ""
-		if len(definition.Values) > 0 {
-			valueIndex := m.actionValueIndex
-			if valueIndex < 0 || valueIndex >= len(definition.Values) {
-				valueIndex = 0
-			}
-			value = definition.Values[valueIndex]
-		}
-		return m.modalView("Parameter", []string{
-			"Action: " + definition.Label,
-			"Value: " + value,
-			"[←/→] change  [enter] review  [esc] back",
-		})
-	case actionCustomInput:
-		lines := []string{
-			"Enter a JSON array of gh arguments with exactly one {repo} item.",
-			"> " + m.actionInput,
-		}
-		if m.validation != "" {
-			lines = append(lines, "Validation: "+m.validation)
-		}
-		lines = append(lines, "[enter] review  [esc] back")
-		return m.modalView("Custom gh argv", lines)
-	case actionReview:
-		lines := []string{
-			"Action: " + definition.Label,
-			fmt.Sprintf("Selected repositories: %d", len(selected)),
-		}
-		if request.Value != "" {
-			lines = append(lines, "Parameter: "+request.Value)
-		}
-		if len(selected) > 0 {
-			if args, err := request.Args(selected[0]); err == nil {
-				lines = append(lines, "Command: gh "+strings.Join(args, " "))
-			}
-		}
-		if definition.Destructive {
-			lines = append(lines, "[enter] continue to destructive confirmation  [esc] cancel")
-		} else {
-			lines = append(lines, "[enter] execute  [esc] cancel")
-		}
-		return m.modalView("Review Action", lines)
-	case actionConfirm:
-		return m.modalView("Confirm Destructive Action", []string{
-			"Action: " + definition.Label,
-			fmt.Sprintf("Selected repositories: %d", len(selected)),
-			"Press y to execute. Press esc to cancel.",
-		})
-	case actionResults:
-		lines := []string{"Action: " + m.batchLabel}
-		successes := 0
-		failures := 0
-		for _, item := range m.batch {
-			line := item.Repository + "  " + string(item.Status)
-			if item.Error != "" {
-				line += "  " + item.Error
-			}
-			lines = append(lines, line)
-			if item.Status == batchSuccess {
-				successes++
-			}
-			if item.Status == batchFailure {
-				failures++
-			}
-		}
-		complete := successes+failures == len(m.batch)
-		if complete {
-			lines = append(lines, fmt.Sprintf("Success: %d  Failed: %d", successes, failures), "[enter/esc] return to browser")
-		} else {
-			lines = append(lines, fmt.Sprintf("Success: %d  Failed: %d  Remaining: %d", successes, failures, len(m.batch)-successes-failures))
-		}
-		return m.modalView("Batch Results", lines)
-	default:
-		return ""
-	}
-}
-
-func (m Model) modalView(title string, lines []string) string {
-	width := 96
-	if effective := m.effectiveWidth(); width > effective-4 {
-		width = effective - 4
-	}
-	if width < 30 {
-		width = 30
-	}
-	inner := width - 2
-	border := strings.Repeat("─", width-2)
-	result := []string{
-		"┌" + border + "┐",
-		"│" + pad(" "+title, inner) + "│",
-	}
-	for _, line := range lines {
-		for _, wrapped := range wrapWords(line, inner-2) {
-			result = append(result, "│"+pad(" "+wrapped, inner)+"│")
-		}
-	}
-	result = append(result, "└"+border+"┘")
-	prefix := strings.Repeat(" ", maxInt(0, (m.effectiveWidth()-width)/2))
-	for i := range result {
-		result[i] = prefix + result[i]
-	}
-	return strings.Join(result, "\n")
-}
-
-func wrapWords(value string, width int) []string {
-	if width <= 0 {
-		return []string{""}
-	}
-	words := strings.Fields(value)
-	if len(words) == 0 {
-		return []string{""}
-	}
-	lines := []string{}
-	current := ""
-	for _, word := range words {
-		if current == "" {
-			current = word
-			continue
-		}
-		if len([]rune(current))+1+len([]rune(word)) <= width {
-			current += " " + word
-			continue
-		}
-		lines = append(lines, current)
-		current = word
-	}
-	lines = append(lines, current)
-	return lines
 }
 
 func (m Model) selectedRepositoryKeys() []string {
@@ -909,44 +788,7 @@ func (m Model) selectedRepositoryKeys() []string {
 }
 
 func (m Model) visibleRepositories() []github.Repository {
-	result := make([]github.Repository, 0, len(m.data.Repositories))
-	var pattern *regexp.Regexp
-	if m.regexMode && m.query != "" {
-		pattern, _ = regexp.Compile(m.query)
-	}
-	plain := strings.ToLower(m.query)
-	for _, repository := range m.data.Repositories {
-		if m.visibility == visibilityPublic && repository.IsPrivate {
-			continue
-		}
-		if m.visibility == visibilityPrivate && !repository.IsPrivate {
-			continue
-		}
-		if m.archived == boolFalse && repository.IsArchived {
-			continue
-		}
-		if m.archived == boolTrue && !repository.IsArchived {
-			continue
-		}
-		if m.fork == boolFalse && repository.IsFork {
-			continue
-		}
-		if m.fork == boolTrue && !repository.IsFork {
-			continue
-		}
-		if m.query != "" {
-			haystack := repository.Owner + "/" + repository.Name + " " + repository.Description + " " + repository.URL
-			if m.regexMode {
-				if pattern == nil || !pattern.MatchString(haystack) {
-					continue
-				}
-			} else if !strings.Contains(strings.ToLower(haystack), plain) {
-				continue
-			}
-		}
-		result = append(result, repository)
-	}
-	return result
+	return m.transformedRepositories()
 }
 
 func (m *Model) moveCursor(delta int) {
@@ -1088,44 +930,19 @@ func (m Model) searchLabel() string {
 }
 
 func (m Model) effectiveWidth() int {
-	if m.width >= 60 {
-		return m.width
-	}
-	return 100
+	return m.layout().Width
 }
 
 func (m Model) leftWidth() int {
-	width := m.effectiveWidth() * 52 / 100
-	if width < 30 {
-		return 30
-	}
-	return width
+	return m.layout().LeftWidth
 }
 
 func columns(left, right string, leftWidth, rightWidth int) string {
-	return pad(clip(left, leftWidth), leftWidth) + " │ " + clip(right, rightWidth)
-}
-
-func pad(value string, width int) string {
-	runes := []rune(value)
-	if len(runes) >= width {
-		return string(runes[:width])
+	leftColumn := padDisplay(clipDisplay(left, leftWidth), leftWidth)
+	if rightWidth <= 0 {
+		return leftColumn
 	}
-	return value + strings.Repeat(" ", width-len(runes))
-}
-
-func clip(value string, width int) string {
-	if width <= 0 {
-		return ""
-	}
-	runes := []rune(value)
-	if len(runes) <= width {
-		return value
-	}
-	if width == 1 {
-		return string(runes[:1])
-	}
-	return string(runes[:width-1]) + "…"
+	return leftColumn + " │ " + clipDisplay(right, rightWidth)
 }
 
 func maxInt(left, right int) int {

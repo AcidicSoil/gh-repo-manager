@@ -43,17 +43,20 @@ gh extension remove repo-manager
 ## Browser controls
 
 - `j` / `k` or arrow keys: move repository focus
-- `Space`: toggle the focused repository
-- `a`: select all repositories matching the current filters
-- `c`: clear all selections
-- `g`: open bulk actions for the current selection
-- `/`: edit plain-text search; `r`: edit regex search
+- `PageUp` / `PageDown`: move by one visible page; `Home` / `End`: jump to the first / last repository
+- `Space`: toggle the focused repository; `a`: select all visible repositories; `c`: clear all selections
+- `s`: cycle sort field; `S`: reverse sort direction
 - `v`: cycle visibility; `x`: cycle active/archived; `f`: cycle source/fork
+- `/`: edit plain-text search; `r`: edit regex search
 - `Tab` or `]`: switch to the next owner; `[`: switch to the previous owner
+- `g`: open bulk actions for the current selection
+- `?`: open the full keyboard-help view
 - Mouse click on a visible repository row: focus and toggle it
-- `q` / `Esc`: quit (or close an active search dialog)
+- `Esc`: close / cancel an active dialog or action; from the browser, `Esc` or `q` quits
 
-Selections are keyed by `owner/name`, so filtering or switching owners does not discard repositories already selected. Built-in bulk actions are previewed before execution; delete and custom operations require an additional confirmation. Custom operations accept a JSON array of `gh` arguments containing exactly one `{repo}` item, for example `["repo","view","{repo}","--json","name"]`. Batch results remain visible until dismissed and record each repository independently.
+Repositories default to **name ascending**. Sorting is deterministic and can use name, update time, visibility, archived state, or fork/source state. Focus is preserved by `owner/name` across search, filter, sort, and resize operations whenever that repository remains visible. Selections are also keyed by `owner/name`, so filtering, sorting, or switching owners does not discard prior selections.
+
+The TUI responds to live terminal resizing. Normal layouts support `120x40`, `80x24`, and `50x16`; below `40x12` the app shows a concise resize instruction instead of overflowing. Bulk-action palettes and result lists stay inside the terminal and scroll when necessary. Built-in bulk actions are previewed before execution; delete and custom operations require an additional confirmation. Custom operations accept a JSON array of `gh` arguments containing exactly one `{repo}` item, for example `["repo","view","{repo}","--json","name"]`.
 
 ## Build precompiled extension binaries locally
 

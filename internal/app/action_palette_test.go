@@ -121,3 +121,38 @@ func TestActionReviewCancellationDoesNotRunMutation(t *testing.T) {
 		t.Fatalf("review cancellation failed: calls=%d view=%q", calls, model.View().Content)
 	}
 }
+
+func TestActionPaletteScrollsInsideShortTerminal(t *testing.T) {
+	model := actionModel(nil)
+	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})
+	updated, _ := model.Update(tea.WindowSizeMsg{Width: 50, Height: 16})
+	model = updated.(Model)
+	model = keyUpdate(t, model, tea.Key{Text: "g", Code: 'g'})
+	for i := 0; i < len(actions.Definitions())-1; i++ {
+		model = keyUpdate(t, model, tea.Key{Code: tea.KeyDown})
+	}
+	assertViewFits(t, model, 50, 16)
+	if !strings.Contains(model.View().Content, "Custom gh argv") {
+		t.Fatalf("focused final action is off-screen: %q", model.View().Content)
+	}
+}
+
+func TestActionReviewKeepsCommandAndControlsInShortTerminal(t *testing.T) {
+	model := actionModel(nil)
+	updated, _ := model.Update(tea.WindowSizeMsg{Width: 50, Height: 16})
+	model = updated.(Model)
+	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})
+	model = keyUpdate(t, model, tea.Key{Text: "g", Code: 'g'})
+	model = keyUpdate(t, model, tea.Key{Code: tea.KeyDown})
+	model = keyUpdate(t, model, tea.Key{Code: tea.KeyDown})
+	model = keyUpdate(t, model, tea.Key{Code: tea.KeyEnter})
+	model = keyUpdate(t, model, tea.Key{Code: tea.KeyEnter})
+
+	view := model.View().Content
+	assertViewFits(t, model, 50, 16)
+	for _, want := range []string{"Review Action", "--accept-visibility-change-consequences", "[enter] execute", "[esc] cancel"} {
+		if !strings.Contains(view, want) {
+			t.Fatalf("short review missing %q: %q", want, view)
+		}
+	}
+}
