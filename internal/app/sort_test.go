@@ -15,7 +15,7 @@ func sortedFixture() github.Context {
 		Repositories: []github.Repository{
 			{Owner: "alice", Name: "zeta", UpdatedAt: "2026-08-03T00:00:00Z", IsPrivate: true, IsArchived: true, IsFork: true},
 			{Owner: "alice", Name: "Alpha", UpdatedAt: "", IsPrivate: false, IsArchived: false, IsFork: false},
-			{Owner: "bob", Name: "alpha", UpdatedAt: "2026-08-02T00:00:00Z", IsPrivate: false, IsArchived: true, IsFork: false},
+			{Owner: "alice", Name: "alpha", UpdatedAt: "2026-08-02T00:00:00Z", IsPrivate: false, IsArchived: true, IsFork: false},
 			{Owner: "alice", Name: "beta", UpdatedAt: "2026-08-01T00:00:00Z", IsPrivate: true, IsArchived: false, IsFork: true},
 		},
 	}
@@ -32,7 +32,7 @@ func repositoryKeys(repositories []github.Repository) []string {
 func TestRepositorySortDefaultsToNameAscending(t *testing.T) {
 	model := NewModel(sortedFixture())
 	got := repositoryKeys(model.transformedRepositories())
-	want := []string{"alice/Alpha", "bob/alpha", "alice/beta", "alice/zeta"}
+	want := []string{"alice/Alpha", "alice/alpha", "alice/beta", "alice/zeta"}
 	if !equalStrings(got, want) {
 		t.Fatalf("default order = %#v, want %#v", got, want)
 	}
@@ -47,15 +47,15 @@ func TestRepositorySortFieldsAndDirections(t *testing.T) {
 		last      string
 	}{
 		{"name asc", sortName, sortAscending, "alice/Alpha", "alice/zeta"},
-		{"name desc", sortName, sortDescending, "alice/zeta", "bob/alpha"},
+		{"name desc", sortName, sortDescending, "alice/zeta", "alice/alpha"},
 		{"updated asc", sortUpdated, sortAscending, "alice/Alpha", "alice/zeta"},
 		{"updated desc", sortUpdated, sortDescending, "alice/zeta", "alice/Alpha"},
 		{"visibility asc", sortVisibility, sortAscending, "alice/Alpha", "alice/zeta"},
-		{"visibility desc", sortVisibility, sortDescending, "alice/beta", "bob/alpha"},
-		{"archived asc", sortArchived, sortAscending, "alice/Alpha", "bob/alpha"},
-		{"archived desc", sortArchived, sortDescending, "alice/zeta", "alice/beta"},
+		{"visibility desc", sortVisibility, sortDescending, "alice/beta", "alice/alpha"},
+		{"archived asc", sortArchived, sortAscending, "alice/Alpha", "alice/zeta"},
+		{"archived desc", sortArchived, sortDescending, "alice/alpha", "alice/beta"},
 		{"fork asc", sortFork, sortAscending, "alice/Alpha", "alice/zeta"},
-		{"fork desc", sortFork, sortDescending, "alice/beta", "bob/alpha"},
+		{"fork desc", sortFork, sortDescending, "alice/beta", "alice/alpha"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -71,15 +71,15 @@ func TestRepositorySortFieldsAndDirections(t *testing.T) {
 }
 
 func TestRepositorySortDescendingKeepsTieBreakDeterministic(t *testing.T) {
-	data := github.Context{Repositories: []github.Repository{
-		{Owner: "bob", Name: "same", IsPrivate: true},
-		{Owner: "alice", Name: "same", IsPrivate: true},
+	data := github.Context{ActiveOwner: "alice", Repositories: []github.Repository{
+		{Owner: "alice", Name: "zeta", IsPrivate: true},
+		{Owner: "alice", Name: "alpha", IsPrivate: true},
 	}}
 	model := NewModel(data)
 	model.sortField = sortVisibility
 	model.sortDirection = sortDescending
 	got := repositoryKeys(model.transformedRepositories())
-	want := []string{"alice/same", "bob/same"}
+	want := []string{"alice/alpha", "alice/zeta"}
 	if !equalStrings(got, want) {
 		t.Fatalf("tie order = %#v, want %#v", got, want)
 	}
@@ -129,8 +129,8 @@ func TestBrowserFilterRemovalUsesNearestSurvivingIndex(t *testing.T) {
 	if model.cursor != minInt(oldIndex, len(visible)-1) {
 		t.Fatalf("cursor after filtering focused repo = %d, want nearest index %d", model.cursor, minInt(oldIndex, len(visible)-1))
 	}
-	if got := repositoryKey(visible[model.cursor]); got != "bob/alpha" {
-		t.Fatalf("nearest surviving focus = %q, want bob/alpha", got)
+	if got := repositoryKey(visible[model.cursor]); got != "alice/alpha" {
+		t.Fatalf("nearest surviving focus = %q, want alice/alpha", got)
 	}
 }
 

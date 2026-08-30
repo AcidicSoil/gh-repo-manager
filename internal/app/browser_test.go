@@ -25,6 +25,21 @@ func browserFixture() github.Context {
 	}
 }
 
+func TestTransformedRepositoriesScopesToActiveOwner(t *testing.T) {
+	model := NewModel(github.Context{
+		ActiveOwner: "alice",
+		Repositories: []github.Repository{
+			{Owner: "alice", Name: "kept"},
+			{Owner: "bob", Name: "excluded"},
+		},
+	})
+
+	got := model.transformedRepositories()
+	if len(got) != 1 || got[0].Owner != "alice" {
+		t.Fatalf("transformed repositories = %#v, want only alice", got)
+	}
+}
+
 func keyUpdate(t *testing.T, model Model, key tea.Key) Model {
 	t.Helper()
 	updated, _ := model.Update(tea.KeyPressMsg(key))
