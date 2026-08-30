@@ -11,7 +11,7 @@ In the repository browser:
 - Press `a` to select every repository matching the current filters.
 - Press `c` to clear the selection.
 - Filtering and owner changes do not discard existing selections because selections are tracked by `owner/name`.
-- Press `g` to open bulk actions for the current selection.
+- Press `g` to open bulk actions for the current selection. The palette scrolls inside the terminal when all actions do not fit at once.
 
 ## Built-in actions
 
@@ -62,6 +62,10 @@ Custom operations are intentionally treated as destructive because the arbitrary
 
 ## Results and failures
 
-Operations run once per selected `owner/name`. The batch-results view keeps the per-repository outcome visible until you dismiss it, so a failure can be associated with the repository that produced it.
+Operations run once per selected `owner/name`. The batch-results view stays within the current terminal, reports `Progress: current/total` plus success/failure counts, and keeps per-repository outcomes visible until dismissed. During execution, the currently running item stays in view.
+
+For result lists longer than the available viewport, use `j` / `k` or the arrow keys for single-row scrolling, `PageUp` / `PageDown` for page scrolling, and `Home` / `End` for the first / last result. `Enter` or `Esc` returns to the browser after the batch completes.
+
+Review and confirmation semantics are unchanged by scrolling: non-destructive actions execute from the review screen; destructive actions continue to a second confirmation screen before execution.
 
 The operation uses the same active GitHub CLI authentication context as the rest of `gh repo-manager`. Permissions and GitHub-side policy still determine whether an individual operation succeeds.
