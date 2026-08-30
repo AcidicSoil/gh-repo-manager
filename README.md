@@ -8,6 +8,21 @@ A Bubble Tea v2 TUI for GitHub repositories, packaged as a standalone binary and
 - GitHub CLI (`gh`) on `PATH`
 - An active GitHub CLI authentication session (`gh auth login`)
 
+## GitHub authentication and scopes
+
+`gh-repo-manager` uses the active GitHub CLI authentication context rather than storing its own token. A normal browser-based `gh auth login` supplies GitHub CLI's baseline scopes (`repo`, `read:org`, and `gist`), which cover repository discovery and the built-in archive, visibility, feature-toggle, and fork-sync operations when your GitHub account itself has permission to perform them.
+
+Repository deletion is the exception: GitHub CLI requires the additional `delete_repo` OAuth scope. If you want the built-in **Delete** action to work, authorize that scope once for the active GitHub host:
+
+```sh
+gh auth refresh -h github.com -s delete_repo
+gh auth status
+```
+
+If you authenticate through `GH_TOKEN`, `GITHUB_TOKEN`, or another externally supplied token instead of GitHub CLI's stored login, that token must already carry the permissions required by the operation; `gh auth refresh` does not expand an externally supplied token.
+
+Custom `gh` argv operations can invoke commands outside the built-in action set and may therefore require additional scopes. Check the corresponding `gh` command documentation before running a custom mutation. `gh-repo-manager` does not request broader credentials automatically.
+
 ## Build
 
 ```sh
