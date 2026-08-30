@@ -41,7 +41,7 @@ func (m Model) layout() layoutMetrics {
 
 	metrics.Wide = width >= wideLayoutMinWidth
 	metrics.ListStartY = 2
-	metrics.FooterRows = 1
+	metrics.FooterRows = m.statusRowCount()
 	if m.validation != "" {
 		metrics.FooterRows++
 	}

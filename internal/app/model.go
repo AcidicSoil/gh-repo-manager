@@ -72,6 +72,7 @@ const (
 	dialogNone dialogMode = iota
 	dialogPlainSearch
 	dialogRegexSearch
+	dialogHelp
 )
 
 type actionStage uint8
@@ -308,6 +309,9 @@ func (m Model) handleKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.dialog = dialogRegexSearch
 		m.input = m.query
 		m.validation = ""
+	case "?":
+		m.dialog = dialogHelp
+		m.validation = ""
 	case "v":
 		m.mutateBrowserView(func() { m.visibility = (m.visibility + 1) % 3 })
 	case "x":
@@ -334,6 +338,12 @@ func (m Model) handleKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 
 func (m Model) handleDialogKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	key := message.Key()
+	if m.dialog == dialogHelp {
+		if key.Code == tea.KeyEsc {
+			m.dialog = dialogNone
+		}
+		return m, nil
+	}
 	switch key.Code {
 	case tea.KeyEsc:
 		m.dialog = dialogNone
@@ -557,13 +567,11 @@ func (m *Model) handleMouse(mouse tea.Mouse) {
 	if metrics.TooSmall || mouse.Button != tea.MouseLeft || mouse.X < 0 || mouse.X >= metrics.LeftWidth {
 		return
 	}
-	visible := m.visibleRepositories()
-	start, displayed := m.viewport(visible)
-	index := mouse.Y - metrics.ListStartY
-	if index < 0 || index >= len(displayed) {
+	index, ok := m.repositoryRowAtMouseY(mouse.Y)
+	if !ok {
 		return
 	}
-	m.cursor = start + index
+	m.cursor = index
 	m.toggleFocused()
 }
 
@@ -610,8 +618,10 @@ func (m Model) View() tea.View {
 func (m Model) loadedView() string {
 	metrics := m.layout()
 	if metrics.TooSmall {
-		message := fmt.Sprintf("Resize terminal to %dx%d", minTerminalWidth, minTerminalHeight)
-		return clipDisplay(message, metrics.Width) + "\n"
+		return m.undersizedView()
+	}
+	if m.dialog == dialogHelp {
+		return m.dialogView() + "\n"
 	}
 	visible := m.visibleRepositories()
 	owners := strings.Join(m.ownerNames(), ", ")
@@ -670,11 +680,11 @@ func (m Model) loadedView() string {
 			lines = append(lines, clipDisplay(left, metrics.Width))
 		}
 	}
-	footer := fmt.Sprintf(
-		"Visible: %d  Selected: %d  Visibility: %s  Archived: %s  Fork: %s  Search: %s  [j/k] move [space] select [a] all [c] clear [g] actions [/] search [r] regex [tab] owner [q] quit",
-		len(visible), len(m.selected), m.visibilityLabel(), m.archivedLabel(), m.forkLabel(), m.searchLabel(),
-	)
-	lines = append(lines, clipDisplay(footer, metrics.Width))
+	status := m.statusLines()
+	if m.statusRowCount() == 1 {
+		status = status[:1]
+	}
+	lines = append(lines, status...)
 	if m.validation != "" {
 		lines = append(lines, clipDisplay(m.validation, metrics.Width))
 	}
@@ -736,6 +746,9 @@ func (m Model) detailLines(visible []github.Repository) []string {
 }
 
 func (m Model) dialogView() string {
+	if m.dialog == dialogHelp {
+		return m.modalView("Help", m.helpLines())
+	}
 	title := "Search"
 	if m.dialog == dialogRegexSearch {
 		title = "Regex Search"
