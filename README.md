@@ -42,20 +42,27 @@ The program uses the active `gh` authentication context, discovers the signed-in
 
 The browser is self-guided: the focused repository shows contextual **Quick actions**, the footer keeps the primary commands visible, and `?` opens the complete keyboard reference. Press `Enter` to manage the focused repository immediately. Use `Space` for multi-select, `g` for the full action palette, `b` for a verified backup, or `d` for the safer backup-and-delete flow. Raw deletion remains available in the action palette and still requires separate destructive confirmation.
 
+## Appearance and terminal support
+
+The TUI uses Lip Gloss v2 for a restrained semantic palette: accent for focus and keybindings, green for success, amber for warnings and running work, and red for destructive actions. Bubble Tea queries the terminal background so light and dark terminals receive appropriate contrast, and its renderer down-samples the palette to the terminal's supported color profile.
+
+Color is never the only signal: focus markers, `[x]` selection, `[!]` destructive labels, status words, and confirmation copy remain meaningful in monochrome. Set `NO_COLOR=1` (or use `TERM=dumb`) to disable color. Layout measurement is ANSI-aware, so styling does not change clipping, alignment, or terminal-width guarantees.
+
 ## Run as a GitHub CLI extension
 
 From the repository root, build the root-level executable and install the local repository as an extension:
 
 ```sh
 go build -o ./gh-repo-manager ./cmd/gh-repo-manager
-gh extension install . --force
+gh extension install .
 gh repo-manager
 ```
 
-The same binary is invoked by `gh repo-manager`. Remove the local extension with:
+The same binary is invoked by `gh repo-manager`. To refresh an existing local installation after rebuilding, remove it and install the checkout again:
 
 ```sh
 gh extension remove repo-manager
+gh extension install .
 ```
 
 ## Browser controls

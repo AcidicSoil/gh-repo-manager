@@ -43,7 +43,7 @@ func TestModelViewAndQuit(t *testing.T) {
 	})
 
 	view := model.View()
-	for _, want := range []string{"gh-repo-manager", "alice", "acme", "dotfiles", "private", "https://github.com/alice/dotfiles", "2026-08-20T12:00:00Z"} {
+	for _, want := range []string{"gh-repo-manager", "alice", "2 owners", "dotfiles", "private", "https://github.com/alice/dotfiles", "2026-08-20T12:00:00Z"} {
 		if !strings.Contains(view.Content, want) {
 			t.Errorf("View() does not contain %q: %q", want, view.Content)
 		}

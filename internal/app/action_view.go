@@ -137,7 +137,7 @@ func (m Model) actionView() string {
 		for i, candidate := range definitions {
 			label := candidate.Label
 			if candidate.Destructive {
-				label = "[!] " + label
+				label = m.theme.danger.Render("[!] " + label)
 			}
 			labels[i] = label
 		}
@@ -357,24 +357,73 @@ func (m Model) modalView(title string, lines []string) string {
 	inner := width - 2
 	wrapped := make([]string, 0, len(lines))
 	for _, line := range lines {
+		if displayWidth(line) <= inner-2 {
+			wrapped = append(wrapped, line)
+			continue
+		}
 		wrapped = append(wrapped, wrapDisplay(line, inner-2)...)
 	}
 	if capacity := m.modalCapacity(); len(wrapped) > capacity {
 		wrapped = wrapped[:capacity]
 	}
 
+	dangerModal := strings.Contains(strings.ToLower(title), "destructive")
+	borderStyle := m.theme.modalBorder
+	titleStyle := m.theme.modalTitle
+	if dangerModal {
+		borderStyle = m.theme.dangerBorder
+		titleStyle = m.theme.danger
+	}
 	border := strings.Repeat("─", width-2)
 	result := []string{
-		"┌" + border + "┐",
-		"│" + padDisplay(" "+title, inner) + "│",
+		borderStyle.Render("┌" + border + "┐"),
+		borderStyle.Render("│") + padDisplay(" "+titleStyle.Render(title), inner) + borderStyle.Render("│"),
 	}
 	for _, line := range wrapped {
-		result = append(result, "│"+padDisplay(" "+line, inner)+"│")
+		var content string
+		if strings.HasPrefix(line, "> ") {
+			content = m.theme.focusedRow.Render(padDisplay(" "+line, inner))
+		} else {
+			content = padDisplay(" "+m.styleModalLine(title, line), inner)
+		}
+		result = append(result, borderStyle.Render("│")+content+borderStyle.Render("│"))
 	}
-	result = append(result, "└"+border+"┘")
+	result = append(result, borderStyle.Render("└"+border+"┘"))
 	prefix := strings.Repeat(" ", maxInt(0, (m.effectiveWidth()-width)/2))
 	for i := range result {
 		result[i] = prefix + result[i]
 	}
 	return strings.Join(result, "\n")
+}
+
+func (m Model) styleModalLine(title, line string) string {
+	lower := strings.ToLower(line)
+	switch {
+	case strings.Contains(line, "\x1b["):
+		return line
+	case title == "Help" && line == "Getting started":
+		return m.theme.accent.Render(line)
+	case strings.HasPrefix(line, "Safety:"):
+		return m.theme.warning.Render(line)
+	case strings.HasPrefix(line, "[!]"):
+		return m.theme.danger.Render(line)
+	case strings.Contains(lower, "permanently") || strings.Contains(lower, "cannot be undone"):
+		return m.theme.danger.Render(line)
+	case strings.Contains(lower, "no new backup"):
+		return m.theme.warning.Render(line)
+	case strings.Contains(line, "  success"):
+		return m.theme.success.Render(line)
+	case strings.Contains(line, "  failure"):
+		return m.theme.danger.Render(line)
+	case strings.Contains(line, "  running"):
+		return m.theme.warning.Render(line)
+	case strings.Contains(line, "  queued"):
+		return m.theme.muted.Render(line)
+	case strings.HasPrefix(line, "[") || strings.HasPrefix(line, "About:") || strings.HasPrefix(line, "Command:"):
+		return m.theme.muted.Render(line)
+	case strings.Contains(strings.ToLower(title), "destructive") && strings.HasPrefix(line, "Action:"):
+		return m.theme.danger.Render(line)
+	default:
+		return m.theme.text.Render(line)
+	}
 }

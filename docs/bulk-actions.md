@@ -39,7 +39,7 @@ The action palette currently provides:
 
 `BOOL` is `true` for `on` and `false` for `off`.
 
-The action palette describes the focused operation and marks destructive operations with `[!]`. The review screen names the target repositories. Single-command actions preview the generated `gh` command; lifecycle actions describe the managed workflow instead. Backup + delete, Recreate empty, raw Delete, and custom operations require a second destructive confirmation before execution. Recreate empty accepts exactly one selected repository in the TUI.
+The action palette describes the focused operation and marks destructive operations with `[!]`. Focus uses a full-row highlight, destructive labels and confirmations use the danger treatment, and batch results distinguish running, success, and failure states. These colors are supplemental; the same markers and status words remain present with `NO_COLOR`. The review screen names the target repositories. Single-command actions preview the generated `gh` command; lifecycle actions describe the managed workflow instead. Backup + delete, Recreate empty, raw Delete, and custom operations require a second destructive confirmation before execution. Recreate empty accepts exactly one selected repository in the TUI.
 
 ## Authentication requirements
 

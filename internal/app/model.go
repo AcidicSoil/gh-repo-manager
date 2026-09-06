@@ -24,6 +24,7 @@ type Model struct {
 	ownerLoader OwnerLoadFunc
 	data        github.Context
 	state       state
+	theme       theme
 
 	selected map[string]struct{}
 	cursor   int
@@ -159,6 +160,7 @@ func NewLoadingModelWithServices(loader LoadFunc, ownerLoader OwnerLoadFunc, act
 		loader:       loader,
 		ownerLoader:  ownerLoader,
 		actionRunner: actionRunner,
+		theme:        newTheme(true, colorEnabledFromEnvironment()),
 		selected:     make(map[string]struct{}),
 	}
 }
@@ -177,6 +179,7 @@ func NewModelWithServices(data github.Context, loader OwnerLoadFunc, actionRunne
 		state:        stateLoaded,
 		ownerLoader:  loader,
 		actionRunner: actionRunner,
+		theme:        newTheme(true, colorEnabledFromEnvironment()),
 		selected:     make(map[string]struct{}),
 	}
 	model.ownerIndex = model.indexForOwner(data.ActiveOwner)
@@ -185,7 +188,7 @@ func NewModelWithServices(data github.Context, loader OwnerLoadFunc, actionRunne
 
 func (m Model) Init() tea.Cmd {
 	if m.loader == nil {
-		return nil
+		return tea.RequestBackgroundColor
 	}
 	loader := m.loader
 	return func() tea.Msg {
@@ -207,6 +210,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.ownerIndex = m.indexForOwner(message.Data.ActiveOwner)
 		m.ensureSelection()
 		m.normalizeCursor()
+		return m, tea.RequestBackgroundColor
+	case tea.BackgroundColorMsg:
+		m.theme = newTheme(message.IsDark(), colorEnabledFromEnvironment())
 		return m, nil
 	case LoadFailedMsg:
 		m.state = stateError
@@ -663,9 +669,12 @@ func (m Model) View() tea.View {
 		view.MouseMode = tea.MouseModeCellMotion
 		view.AltScreen = true
 	case stateError:
-		view = tea.NewView("gh-repo-manager\n\nUnable to load GitHub context. Check that gh is installed and authenticated.\n\nPress q to quit.\n")
+		content := m.theme.header.Render("gh-repo-manager") + "\n\n" +
+			m.theme.danger.Render("Unable to load GitHub context.") + " " + m.theme.muted.Render("Check that gh is installed and authenticated.") +
+			"\n\n" + m.theme.shortcut("q", "quit") + "\n"
+		view = tea.NewView(content)
 	default:
-		view = tea.NewView("gh-repo-manager\n\nLoading GitHub context...\n")
+		view = tea.NewView(m.theme.header.Render("gh-repo-manager") + "\n\n" + m.theme.muted.Render("Loading GitHub context…") + "\n")
 	}
 	return view
 }
@@ -679,17 +688,21 @@ func (m Model) loadedView() string {
 		return m.dialogView() + "\n"
 	}
 	visible := m.visibleRepositories()
-	owners := strings.Join(m.ownerNames(), ", ")
-	top := fmt.Sprintf("gh-repo-manager  Owner: %s  Owners: %s", safeText(m.data.ActiveOwner), safeText(owners))
+	ownerCount := len(m.ownerNames())
+	top := m.theme.header.Render("gh-repo-manager") + m.theme.subtle.Render("  •  ") +
+		m.theme.muted.Render("owner ") + m.theme.text.Render(safeText(m.data.ActiveOwner))
+	if ownerCount > 1 {
+		top += m.theme.subtle.Render("  •  ") + m.theme.muted.Render(fmt.Sprintf("%d owners", ownerCount))
+	}
 	if m.pendingOwner != "" {
-		top += "  Loading: " + safeText(m.pendingOwner)
+		top += m.theme.subtle.Render("  •  ") + m.theme.warning.Render("loading "+safeText(m.pendingOwner))
 	}
 
 	lines := []string{clipDisplay(top, metrics.Width)}
 	if metrics.Wide {
-		lines = append(lines, columns("Repositories", "Details", metrics.LeftWidth, metrics.RightWidth))
+		lines = append(lines, columns(m.theme.paneTitle.Render("Repositories"), m.theme.paneTitle.Render("Details"), metrics.LeftWidth, metrics.RightWidth))
 	} else {
-		lines = append(lines, clipDisplay("Repositories", metrics.Width))
+		lines = append(lines, clipDisplay(m.theme.paneTitle.Render("Repositories"), metrics.Width))
 	}
 
 	start, displayed := m.viewport(visible)
@@ -713,17 +726,21 @@ func (m Model) loadedView() string {
 		left := ""
 		if index < len(displayed) {
 			repository := displayed[index]
+			focused := start+index == m.cursor
 			cursor := " "
-			if start+index == m.cursor {
+			if focused {
 				cursor = ">"
 			}
 			mark := "[ ]"
 			if m.isSelected(repository) {
-				mark = "[x]"
+				mark = m.theme.selectedMark.Render("[x]")
 			}
 			left = fmt.Sprintf("%s %s %s", cursor, mark, safeText(repository.Name))
+			if focused {
+				left = m.theme.focusedRow.Render(padDisplay(left, metrics.LeftWidth))
+			}
 		} else if len(visible) == 0 && index == 0 {
-			left = "  (no matching repositories)"
+			left = m.theme.muted.Render("  (no matching repositories)")
 		}
 		right := ""
 		if index < len(details) {
@@ -741,7 +758,7 @@ func (m Model) loadedView() string {
 	}
 	lines = append(lines, status...)
 	if m.validation != "" {
-		lines = append(lines, clipDisplay(m.validation, metrics.Width))
+		lines = append(lines, clipDisplay(m.theme.warning.Render(m.validation), metrics.Width))
 	}
 	if m.dialog != dialogNone {
 		lines = append(lines, "", m.dialogView())
@@ -766,7 +783,7 @@ func (m Model) viewport(visible []github.Repository) (int, []github.Repository) 
 
 func (m Model) detailLines(visible []github.Repository) []string {
 	if len(visible) == 0 || m.cursor < 0 || m.cursor >= len(visible) {
-		return []string{"No repository focused"}
+		return []string{m.theme.muted.Render("No repository focused")}
 	}
 	repository := visible[m.cursor]
 	visibility := "public"
@@ -782,41 +799,41 @@ func (m Model) detailLines(visible []github.Repository) []string {
 		fork = "yes"
 	}
 	lines := []string{
-		"Name: " + safeText(repository.Name),
-		"Owner: " + safeText(repository.Owner),
-		"Visibility: " + visibility,
-		"Archived: " + archived,
-		"Fork: " + fork,
+		m.theme.detail("Name", safeText(repository.Name)),
+		m.theme.detail("Owner", safeText(repository.Owner)),
+		m.theme.detail("Visibility", visibility),
+		m.theme.detail("Archived", archived),
+		m.theme.detail("Fork", fork),
 	}
 	if repository.Description != "" {
-		lines = append(lines, "Description: "+safeText(repository.Description))
+		lines = append(lines, m.theme.detail("Description", safeText(repository.Description)))
 	}
 	if repository.URL != "" {
-		lines = append(lines, "URL: "+safeText(repository.URL))
+		lines = append(lines, m.theme.detail("URL", safeText(repository.URL)))
 	}
 	if repository.UpdatedAt != "" {
-		lines = append(lines, "Updated: "+safeText(repository.UpdatedAt))
+		lines = append(lines, m.theme.detail("Updated", safeText(repository.UpdatedAt)))
 	}
-	lines = append(lines, "", "Quick actions")
+	lines = append(lines, "", m.theme.paneTitle.Render("Quick actions"))
 	if m.isSelected(repository) {
 		lines = append(lines,
-			"Selected for action",
-			"Enter  Manage selection",
-			"Space  Deselect",
-			"g      Open actions",
-			"b      Backup selection",
-			"d      Backup + delete",
-			"c      Clear selection",
-			"?      Full help",
+			m.theme.success.Render("Selected for action"),
+			m.theme.shortcut("Enter", "Manage selection"),
+			m.theme.shortcut("Space", "Deselect"),
+			m.theme.shortcut("g", "Open actions"),
+			m.theme.shortcut("b", "Backup selection"),
+			m.theme.shortcut("d", "Backup + delete"),
+			m.theme.shortcut("c", "Clear selection"),
+			m.theme.shortcut("?", "Full help"),
 		)
 	} else {
 		lines = append(lines,
-			"Enter  Manage this repository",
-			"Space  Select this repository",
-			"b      Backup this repository",
-			"d      Backup + delete",
-			"g      Open all actions",
-			"?      Full help",
+			m.theme.shortcut("Enter", "Manage this repository"),
+			m.theme.shortcut("Space", "Select this repository"),
+			m.theme.shortcut("b", "Backup this repository"),
+			m.theme.shortcut("d", "Backup + delete"),
+			m.theme.shortcut("g", "Open all actions"),
+			m.theme.shortcut("?", "Full help"),
 		)
 	}
 	return lines
@@ -839,13 +856,14 @@ func (m Model) dialogView() string {
 	}
 	inner := width - 2
 	content := "> " + m.input
-	top := "┌" + strings.Repeat("─", width-2) + "┐"
-	titleLine := "│" + padDisplay(" "+title, inner) + "│"
-	inputLine := "│" + padDisplay(" "+content, inner) + "│"
-	bottom := "└" + strings.Repeat("─", width-2) + "┘"
+	border := strings.Repeat("─", width-2)
+	top := m.theme.modalBorder.Render("┌" + border + "┐")
+	titleLine := m.theme.modalBorder.Render("│") + padDisplay(" "+m.theme.modalTitle.Render(title), inner) + m.theme.modalBorder.Render("│")
+	inputLine := m.theme.modalBorder.Render("│") + padDisplay(" "+m.theme.text.Render(content), inner) + m.theme.modalBorder.Render("│")
+	bottom := m.theme.modalBorder.Render("└" + border + "┘")
 	dialogLines := []string{top, titleLine, inputLine}
 	if m.validation != "" {
-		dialogLines = append(dialogLines, "│"+padDisplay(" "+clipDisplay(m.validation, inner-2), inner)+"│")
+		dialogLines = append(dialogLines, m.theme.modalBorder.Render("│")+padDisplay(" "+m.theme.danger.Render(clipDisplay(m.validation, inner-2)), inner)+m.theme.modalBorder.Render("│"))
 	}
 	dialogLines = append(dialogLines, bottom)
 	prefix := strings.Repeat(" ", maxInt(0, (m.effectiveWidth()-width)/2))
