@@ -18,6 +18,24 @@ func actionModel(run ActionRunFunc) Model {
 	return NewModelWithServices(browserFixture(), nil, run)
 }
 
+func moveToActionKind(t *testing.T, model Model, kind actions.Kind) Model {
+	t.Helper()
+	index := -1
+	for i, definition := range actions.Definitions() {
+		if definition.Kind == kind {
+			index = i
+			break
+		}
+	}
+	if index < 0 {
+		t.Fatalf("action %q missing", kind)
+	}
+	for i := 0; i < index; i++ {
+		model = keyUpdate(t, model, tea.Key{Code: tea.KeyDown})
+	}
+	return model
+}
+
 func TestActionPaletteRequiresSelectionAndPreservesBrowserState(t *testing.T) {
 	model := actionModel(nil)
 	model = keyUpdate(t, model, tea.Key{Text: "g", Code: 'g'})
@@ -42,8 +60,7 @@ func TestActionPaletteCollectsParameterAndShowsReviewCommand(t *testing.T) {
 	model := actionModel(nil)
 	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})
 	model = keyUpdate(t, model, tea.Key{Text: "g", Code: 'g'})
-	model = keyUpdate(t, model, tea.Key{Code: tea.KeyDown})
-	model = keyUpdate(t, model, tea.Key{Code: tea.KeyDown})
+	model = moveToActionKind(t, model, actions.Visibility)
 	model = keyUpdate(t, model, tea.Key{Code: tea.KeyEnter})
 	if !strings.Contains(model.View().Content, "Parameter") || !strings.Contains(model.View().Content, "public") {
 		t.Fatalf("visibility parameter view missing: %q", model.View().Content)
@@ -63,9 +80,9 @@ func TestActionPaletteCollectsParameterAndShowsReviewCommand(t *testing.T) {
 
 func TestDestructiveActionRequiresSecondConfirmationBeforeRunner(t *testing.T) {
 	calls := []actionCall{}
-	run := func(_ context.Context, request actions.Request, repos []string) error {
+	run := func(_ context.Context, request actions.Request, repos []string) (actions.Result, error) {
 		calls = append(calls, actionCall{request: request, repos: append([]string(nil), repos...)})
-		return nil
+		return actions.Result{}, nil
 	}
 	model := actionModel(run)
 	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})
@@ -112,9 +129,9 @@ func TestDestructiveActionRequiresSecondConfirmationBeforeRunner(t *testing.T) {
 
 func TestActionReviewCancellationDoesNotRunMutation(t *testing.T) {
 	calls := 0
-	model := actionModel(func(_ context.Context, _ actions.Request, _ []string) error {
+	model := actionModel(func(_ context.Context, _ actions.Request, _ []string) (actions.Result, error) {
 		calls++
-		return nil
+		return actions.Result{}, nil
 	})
 	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})
 	model = keyUpdate(t, model, tea.Key{Text: "g", Code: 'g'})
@@ -146,8 +163,7 @@ func TestActionReviewKeepsCommandAndControlsInShortTerminal(t *testing.T) {
 	model = updated.(Model)
 	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})
 	model = keyUpdate(t, model, tea.Key{Text: "g", Code: 'g'})
-	model = keyUpdate(t, model, tea.Key{Code: tea.KeyDown})
-	model = keyUpdate(t, model, tea.Key{Code: tea.KeyDown})
+	model = moveToActionKind(t, model, actions.Visibility)
 	model = keyUpdate(t, model, tea.Key{Code: tea.KeyEnter})
 	model = keyUpdate(t, model, tea.Key{Code: tea.KeyEnter})
 
@@ -206,24 +222,38 @@ func TestDeleteConfirmationNamesTargetAndConsequence(t *testing.T) {
 	}
 }
 
-func TestDeleteShortcutOpensReviewForCurrentSelection(t *testing.T) {
+func TestDeleteShortcutOpensSafeBackupDeleteReview(t *testing.T) {
 	model := actionModel(nil)
 	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})
 	model = keyUpdate(t, model, tea.Key{Text: "d", Code: 'd'})
 	view := model.View().Content
-	for _, want := range []string{"Review Action", "Action: Delete", "Target: alice/alpha", "gh repo delete alice/alpha --yes"} {
+	for _, want := range []string{"Review Action", "Action: Backup + delete", "Target: alice/alpha", "Workflow:", "recovery backup"} {
 		if !strings.Contains(view, want) {
-			t.Fatalf("delete shortcut missing %q: %q", want, view)
+			t.Fatalf("safe delete shortcut missing %q: %q", want, view)
 		}
+	}
+	if strings.Contains(view, "gh repo delete") {
+		t.Fatalf("safe delete review exposed raw-delete path: %q", view)
 	}
 }
 
-func TestDeleteShortcutWithoutSelectionExplainsWhatToDo(t *testing.T) {
+func TestDeleteShortcutAutoSelectsFocusedRepository(t *testing.T) {
 	model := actionModel(nil)
 	model = keyUpdate(t, model, tea.Key{Text: "d", Code: 'd'})
 	view := model.View().Content
-	if strings.Contains(view, "Review Action") || !strings.Contains(view, "Press Space to select") {
-		t.Fatalf("delete shortcut without selection did not guide safely: %q", view)
+	if !strings.Contains(view, "Action: Backup + delete") || !strings.Contains(view, "Target: alice/alpha") {
+		t.Fatalf("safe delete shortcut did not select focused repository: %q", view)
+	}
+}
+
+func TestBackupShortcutAutoSelectsFocusedRepository(t *testing.T) {
+	model := actionModel(nil)
+	model = keyUpdate(t, model, tea.Key{Text: "b", Code: 'b'})
+	view := model.View().Content
+	for _, want := range []string{"Review Action", "Action: Backup", "Target: alice/alpha", "verify", "metadata backup"} {
+		if !strings.Contains(view, want) {
+			t.Fatalf("backup shortcut missing %q: %q", want, view)
+		}
 	}
 }
 
@@ -238,5 +268,43 @@ func TestEnterManagesFocusedRepositoryWithoutPreselection(t *testing.T) {
 	}
 	if _, ok := model.selected["alice/alpha"]; !ok {
 		t.Fatalf("enter did not select focused repository: %#v", model.selected)
+	}
+}
+
+func TestBackupResultShowsRecoveryPath(t *testing.T) {
+	model := actionModel(func(_ context.Context, request actions.Request, repos []string) (actions.Result, error) {
+		if request.Kind != actions.Backup || len(repos) != 1 || repos[0] != "alice/alpha" {
+			t.Fatalf("backup request = %#v repos=%#v", request, repos)
+		}
+		return actions.Result{Detail: "Backup: /home/alice/gh-repo-manager-backups/alice--alpha--20260906T080000Z"}, nil
+	})
+	model = keyUpdate(t, model, tea.Key{Text: "b", Code: 'b'})
+	updated, cmd := model.Update(tea.KeyPressMsg(tea.Key{Code: tea.KeyEnter}))
+	model = updated.(Model)
+	if cmd == nil {
+		t.Fatal("backup command = nil")
+	}
+	updated, _ = model.Update(cmd())
+	model = updated.(Model)
+	view := model.View().Content
+	for _, want := range []string{"Batch Results", "success", "gh-repo-manager-backups", "alice--alpha"} {
+		if !strings.Contains(view, want) {
+			t.Fatalf("backup result missing %q: %q", want, view)
+		}
+	}
+}
+
+func TestRecreateEmptyRequiresExactlyOneRepository(t *testing.T) {
+	model := actionModel(nil)
+	model = keyUpdate(t, model, tea.Key{Text: "a", Code: 'a'})
+	model = keyUpdate(t, model, tea.Key{Text: "g", Code: 'g'})
+	model = moveToActionKind(t, model, actions.RecreateEmpty)
+	model = keyUpdate(t, model, tea.Key{Code: tea.KeyEnter})
+	view := model.View().Content
+	if !strings.Contains(view, "Bulk Actions") || !strings.Contains(view, "requires exactly one selected repository") {
+		t.Fatalf("recreate-empty multi-select validation missing: %q", view)
+	}
+	if strings.Contains(view, "Confirm Destructive Action") {
+		t.Fatalf("recreate-empty advanced with invalid selection: %q", view)
 	}
 }

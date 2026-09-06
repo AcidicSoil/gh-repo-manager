@@ -6,30 +6,35 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/AcidicSoil/gh-repo-manager/internal/lifecycle"
 	gh "github.com/cli/go-gh/v2"
 )
 
 type Kind string
 
 const (
-	Archive     Kind = "archive"
-	Unarchive   Kind = "unarchive"
-	Visibility  Kind = "visibility"
-	Issues      Kind = "issues"
-	Wiki        Kind = "wiki"
-	Projects    Kind = "projects"
-	Discussions Kind = "discussions"
-	SyncFork    Kind = "sync-fork"
-	Delete      Kind = "delete"
-	Custom      Kind = "custom"
+	Backup        Kind = "backup"
+	Archive       Kind = "archive"
+	Unarchive     Kind = "unarchive"
+	Visibility    Kind = "visibility"
+	Issues        Kind = "issues"
+	Wiki          Kind = "wiki"
+	Projects      Kind = "projects"
+	Discussions   Kind = "discussions"
+	SyncFork      Kind = "sync-fork"
+	BackupDelete  Kind = "backup-delete"
+	RecreateEmpty Kind = "recreate-empty"
+	Delete        Kind = "delete"
+	Custom        Kind = "custom"
 )
 
 type Definition struct {
-	Kind        Kind
-	Label       string
-	Description string
-	Destructive bool
-	Values      []string
+	Kind             Kind
+	Label            string
+	Description      string
+	Destructive      bool
+	SingleRepository bool
+	Values           []string
 }
 
 type Request struct {
@@ -38,13 +43,25 @@ type Request struct {
 	Template []string
 }
 
+type Result struct {
+	Detail string
+}
+
 type RunFunc func(context.Context, string, []string) error
 
+type LifecycleService interface {
+	Backup(context.Context, string) (lifecycle.BackupResult, error)
+	DeleteWithBackup(context.Context, string) (lifecycle.BackupResult, error)
+	RecreateEmpty(context.Context, string) (lifecycle.BackupResult, error)
+}
+
 type Executor struct {
-	run RunFunc
+	run       RunFunc
+	lifecycle LifecycleService
 }
 
 var definitions = []Definition{
+	{Kind: Backup, Label: "Backup", Description: "Create and verify a local mirror, bundle, and GitHub metadata backup."},
 	{Kind: Archive, Label: "Archive", Description: "Archive without deleting history."},
 	{Kind: Unarchive, Label: "Unarchive", Description: "Restore an archived repository."},
 	{Kind: Visibility, Label: "Change visibility", Description: "Change who can access the repository.", Values: []string{"public", "private", "internal"}},
@@ -53,7 +70,9 @@ var definitions = []Definition{
 	{Kind: Projects, Label: "Projects", Description: "Enable or disable GitHub Projects.", Values: []string{"on", "off"}},
 	{Kind: Discussions, Label: "Discussions", Description: "Enable or disable Discussions.", Values: []string{"on", "off"}},
 	{Kind: SyncFork, Label: "Sync fork", Description: "Sync this fork with its upstream."},
-	{Kind: Delete, Label: "Delete", Description: "Permanently delete from GitHub. Requires delete_repo scope.", Destructive: true},
+	{Kind: BackupDelete, Label: "Backup + delete", Description: "Verify a recovery backup first, then permanently delete from GitHub.", Destructive: true},
+	{Kind: RecreateEmpty, Label: "Recreate empty", Description: "Verify a backup, delete the repository, then recreate it empty with the same basic settings.", Destructive: true, SingleRepository: true},
+	{Kind: Delete, Label: "Delete", Description: "Permanently delete from GitHub without creating a new backup. Requires delete_repo scope.", Destructive: true},
 	{Kind: Custom, Label: "Custom gh argv", Description: "Run your own gh command template.", Destructive: true},
 }
 
@@ -77,6 +96,10 @@ func DefinitionFor(kind Kind) (Definition, bool) {
 	return Definition{}, false
 }
 
+func IsLifecycle(kind Kind) bool {
+	return kind == Backup || kind == BackupDelete || kind == RecreateEmpty
+}
+
 func (r Request) Args(repository string) ([]string, error) {
 	repository = strings.TrimSpace(repository)
 	if repository == "" || !strings.Contains(repository, "/") {
@@ -87,6 +110,8 @@ func (r Request) Args(repository string) ([]string, error) {
 	}
 
 	switch r.Kind {
+	case Backup, BackupDelete, RecreateEmpty:
+		return nil, fmt.Errorf("%s is a managed lifecycle workflow", r.Kind)
 	case Archive:
 		return []string{"repo", "archive", repository, "--yes"}, nil
 	case Unarchive:
@@ -128,8 +153,12 @@ func NewExecutor(run RunFunc) Executor {
 	return Executor{run: run}
 }
 
-func NewGHExecutor() Executor {
-	return NewExecutor(func(ctx context.Context, executable string, args []string) error {
+func NewExecutorWithLifecycle(run RunFunc, service LifecycleService) Executor {
+	return Executor{run: run, lifecycle: service}
+}
+
+func NewGHExecutor(service LifecycleService) Executor {
+	return NewExecutorWithLifecycle(func(ctx context.Context, executable string, args []string) error {
 		if executable != "gh" {
 			return fmt.Errorf("unsupported executable %q", executable)
 		}
@@ -142,26 +171,47 @@ func NewGHExecutor() Executor {
 			return fmt.Errorf("gh failed: %w", err)
 		}
 		return nil
-	})
+	}, service)
 }
 
-func (e Executor) Execute(ctx context.Context, request Request, repositories []string) error {
-	if e.run == nil {
-		return fmt.Errorf("action runner is not configured")
-	}
+func (e Executor) Execute(ctx context.Context, request Request, repositories []string) (Result, error) {
 	if len(repositories) == 0 {
-		return fmt.Errorf("at least one repository is required")
+		return Result{}, fmt.Errorf("at least one repository is required")
 	}
+	details := make([]string, 0, len(repositories))
 	for _, repository := range repositories {
+		if IsLifecycle(request.Kind) {
+			if e.lifecycle == nil {
+				return Result{}, fmt.Errorf("lifecycle service is not configured")
+			}
+			var backup lifecycle.BackupResult
+			var err error
+			switch request.Kind {
+			case Backup:
+				backup, err = e.lifecycle.Backup(ctx, repository)
+			case BackupDelete:
+				backup, err = e.lifecycle.DeleteWithBackup(ctx, repository)
+			case RecreateEmpty:
+				backup, err = e.lifecycle.RecreateEmpty(ctx, repository)
+			}
+			if err != nil {
+				return Result{}, fmt.Errorf("%s: %w", repository, err)
+			}
+			details = append(details, "Backup: "+backup.Path)
+			continue
+		}
+		if e.run == nil {
+			return Result{}, fmt.Errorf("action runner is not configured")
+		}
 		args, err := request.Args(repository)
 		if err != nil {
-			return err
+			return Result{}, err
 		}
 		if err := e.run(ctx, "gh", args); err != nil {
-			return fmt.Errorf("%s: %w", repository, err)
+			return Result{}, fmt.Errorf("%s: %w", repository, err)
 		}
 	}
-	return nil
+	return Result{Detail: strings.Join(details, " | ")}, nil
 }
 
 func ParseTemplateJSON(input string) ([]string, error) {

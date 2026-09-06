@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/AcidicSoil/gh-repo-manager/internal/lifecycle"
 )
 
 func TestBuiltInActionsRenderExactGitHubCLIArguments(t *testing.T) {
@@ -53,8 +55,8 @@ func TestActionParametersAreValidated(t *testing.T) {
 
 func TestDefinitionsExposeParametersAndDestructiveClassification(t *testing.T) {
 	defs := Definitions()
-	if len(defs) != 10 {
-		t.Fatalf("Definitions() len = %d, want 10", len(defs))
+	if len(defs) != 13 {
+		t.Fatalf("Definitions() len = %d, want 13", len(defs))
 	}
 	deleteDef, ok := DefinitionFor(Delete)
 	if !ok || !deleteDef.Destructive {
@@ -88,7 +90,7 @@ func TestExecutorUsesDirectGHArgvAndStopsOnError(t *testing.T) {
 		return nil
 	}
 
-	err := NewExecutor(runner).Execute(context.Background(), Request{Kind: Archive}, []string{"alice/one", "alice/two", "alice/three"})
+	_, err := NewExecutor(runner).Execute(context.Background(), Request{Kind: Archive}, []string{"alice/one", "alice/two", "alice/three"})
 	if err == nil {
 		t.Fatal("Execute() error = nil, want runner error")
 	}
@@ -98,5 +100,53 @@ func TestExecutorUsesDirectGHArgvAndStopsOnError(t *testing.T) {
 	}
 	if !reflect.DeepEqual(calls, want) {
 		t.Fatalf("runner calls = %#v, want %#v", calls, want)
+	}
+}
+
+type fakeLifecycle struct {
+	calls []string
+}
+
+func (f *fakeLifecycle) Backup(_ context.Context, repository string) (lifecycle.BackupResult, error) {
+	f.calls = append(f.calls, "backup "+repository)
+	return lifecycle.BackupResult{Repository: repository, Path: "/backups/" + strings.ReplaceAll(repository, "/", "--")}, nil
+}
+
+func (f *fakeLifecycle) DeleteWithBackup(_ context.Context, repository string) (lifecycle.BackupResult, error) {
+	f.calls = append(f.calls, "backup-delete "+repository)
+	return lifecycle.BackupResult{Repository: repository, Path: "/backups/" + strings.ReplaceAll(repository, "/", "--")}, nil
+}
+
+func (f *fakeLifecycle) RecreateEmpty(_ context.Context, repository string) (lifecycle.BackupResult, error) {
+	f.calls = append(f.calls, "recreate-empty "+repository)
+	return lifecycle.BackupResult{Repository: repository, Path: "/backups/" + strings.ReplaceAll(repository, "/", "--")}, nil
+}
+
+func TestLifecycleActionsRouteThroughVerifiedLifecycleService(t *testing.T) {
+	service := &fakeLifecycle{}
+	executor := NewExecutorWithLifecycle(func(context.Context, string, []string) error {
+		t.Fatal("plain gh runner called for lifecycle action")
+		return nil
+	}, service)
+	for _, kind := range []Kind{Backup, BackupDelete, RecreateEmpty} {
+		result, err := executor.Execute(context.Background(), Request{Kind: kind}, []string{"alice/project"})
+		if err != nil {
+			t.Fatalf("Execute(%s) error = %v", kind, err)
+		}
+		if !strings.Contains(result.Detail, "/backups/alice--project") {
+			t.Fatalf("Execute(%s) detail = %q", kind, result.Detail)
+		}
+	}
+	want := []string{"backup alice/project", "backup-delete alice/project", "recreate-empty alice/project"}
+	if !reflect.DeepEqual(service.calls, want) {
+		t.Fatalf("lifecycle calls = %#v, want %#v", service.calls, want)
+	}
+}
+
+func TestLifecycleActionsDoNotPretendToBeSingleGHCommands(t *testing.T) {
+	for _, kind := range []Kind{Backup, BackupDelete, RecreateEmpty} {
+		if _, err := (Request{Kind: kind}).Args("alice/project"); err == nil || !strings.Contains(err.Error(), "managed lifecycle") {
+			t.Fatalf("Args(%s) error = %v", kind, err)
+		}
 	}
 }

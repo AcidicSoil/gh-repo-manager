@@ -13,7 +13,8 @@ In the repository browser:
 - Press `c` to clear the selection.
 - Filtering and owner changes do not discard existing selections because selections are tracked by `owner/name`.
 - Press `g` to open all actions for the current selection. Wide terminals show the action set in two columns; narrow terminals scroll the palette.
-- Press `d` to go directly to the **Delete** review for the current selection. This shortcut does not bypass review or destructive confirmation.
+- Press `b` to go directly to **Backup**. If nothing is selected, the focused repository becomes the selection.
+- Press `d` to go directly to **Backup + delete**. This safety-first shortcut creates and verifies the backup before deletion can run.
 - Press `?` at any time in the browser to open the complete keyboard reference.
 
 ## Built-in actions
@@ -22,6 +23,7 @@ The action palette currently provides:
 
 | Action | Values | GitHub CLI operation per selected repository |
 | --- | --- | --- |
+| Backup | — | Verified Git mirror, bundle, and metadata backup |
 | Archive | — | `gh repo archive OWNER/REPO --yes` |
 | Unarchive | — | `gh repo unarchive OWNER/REPO --yes` |
 | Change visibility | `public`, `private`, `internal` | `gh repo edit OWNER/REPO --visibility VALUE --accept-visibility-change-consequences` |
@@ -30,12 +32,14 @@ The action palette currently provides:
 | Projects | `on`, `off` | `gh repo edit OWNER/REPO --enable-projects=BOOL` |
 | Discussions | `on`, `off` | `gh repo edit OWNER/REPO --enable-discussions=BOOL` |
 | Sync fork | — | `gh repo sync OWNER/REPO` |
-| Delete | — | `gh repo delete OWNER/REPO --yes` |
+| Backup + delete | — | Verify a local recovery backup, then `gh repo delete OWNER/REPO --yes` |
+| Recreate empty | — | Verify a backup, delete, then recreate the repository without Git history |
+| Delete | — | `gh repo delete OWNER/REPO --yes` without creating a new backup |
 | Custom gh argv | JSON argv template | Runs the validated arguments through the current `gh` authentication context |
 
 `BOOL` is `true` for `on` and `false` for `off`.
 
-The action palette describes the focused operation and marks destructive operations with `[!]`. The review screen names the target repositories and previews the generated `gh` command. Delete and custom operations require a second destructive confirmation before execution.
+The action palette describes the focused operation and marks destructive operations with `[!]`. The review screen names the target repositories. Single-command actions preview the generated `gh` command; lifecycle actions describe the managed workflow instead. Backup + delete, Recreate empty, raw Delete, and custom operations require a second destructive confirmation before execution. Recreate empty accepts exactly one selected repository in the TUI.
 
 ## Authentication requirements
 
@@ -86,6 +90,6 @@ Operations run once per selected `owner/name`. The batch-results view stays with
 
 For result lists longer than the available viewport, use `j` / `k` or the arrow keys for single-row scrolling, `PageUp` / `PageDown` for page scrolling, and `Home` / `End` for the first / last result. `Enter` or `Esc` returns to the browser after the batch completes.
 
-Non-destructive actions execute from the review screen. Destructive actions continue to a second confirmation screen. The Delete confirmation states that GitHub deletion is permanent and names the selected target before `y` can execute it.
+Non-destructive actions execute from the review screen. Destructive actions continue to a second confirmation screen. Backup + delete states that deletion is blocked until recovery backup verification succeeds. Recreate empty states that GitHub Git history will be removed after the backup succeeds. Raw Delete explicitly states that it creates no new backup.
 
 The operation uses the same active GitHub CLI authentication context as the rest of `gh repo-manager`. Permissions and GitHub-side policy still determine whether an individual operation succeeds.

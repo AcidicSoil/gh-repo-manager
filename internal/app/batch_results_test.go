@@ -14,16 +14,16 @@ import (
 
 func TestBulkExecutionContinuesAfterRepositoryFailureAndShowsResults(t *testing.T) {
 	calls := []string{}
-	run := func(_ context.Context, _ actions.Request, repositories []string) error {
+	run := func(_ context.Context, _ actions.Request, repositories []string) (actions.Result, error) {
 		if len(repositories) != 1 {
 			t.Fatalf("runner repositories = %#v, want exactly one", repositories)
 		}
 		repository := repositories[0]
 		calls = append(calls, repository)
 		if repository == "alice/beta" {
-			return errors.New("permission denied")
+			return actions.Result{}, errors.New("permission denied")
 		}
-		return nil
+		return actions.Result{}, nil
 	}
 
 	model := actionModel(run)
@@ -75,7 +75,9 @@ func TestBatchResultsScrollInsideShortTerminalAndShowProgress(t *testing.T) {
 			Name:  fmt.Sprintf("repo-%02d", i),
 		})
 	}
-	run := func(_ context.Context, _ actions.Request, _ []string) error { return nil }
+	run := func(_ context.Context, _ actions.Request, _ []string) (actions.Result, error) {
+		return actions.Result{}, nil
+	}
 	model := NewModelWithServices(data, nil, run)
 	updated, _ := model.Update(tea.WindowSizeMsg{Width: 50, Height: 16})
 	model = updated.(Model)

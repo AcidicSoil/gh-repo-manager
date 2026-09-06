@@ -37,12 +37,12 @@ func typeText(t *testing.T, model Model, value string) Model {
 
 func TestCustomActionValidatesJSONAndUsesReviewFlow(t *testing.T) {
 	calls := []actions.Request{}
-	run := func(_ context.Context, request actions.Request, repositories []string) error {
+	run := func(_ context.Context, request actions.Request, repositories []string) (actions.Result, error) {
 		calls = append(calls, request)
 		if len(repositories) != 1 || repositories[0] != "alice/alpha" {
 			t.Fatalf("repositories = %#v", repositories)
 		}
-		return nil
+		return actions.Result{}, nil
 	}
 	model := actionModel(run)
 	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})

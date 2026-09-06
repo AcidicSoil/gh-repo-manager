@@ -1,6 +1,6 @@
 # TUI Fundamentals Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Make `gh-repo-manager` responsive, sortable, fully keyboard navigable, and safe to use with large lists without changing repository-management semantics.
 
@@ -39,7 +39,7 @@
 - Produces: `func displayWidth(string) int`, `func clipDisplay(string, int) string`, `func padDisplay(string, int) string`, `func wrapDisplay(string, int) []string`
 - Produces: `func viewportBounds(total, focus, capacity int) (start, end int)`
 
-- [ ] **Step 1: Write failing display-width and layout tests**
+- [x] **Step 1: Write failing display-width and layout tests**
 
 Add table tests proving ASCII and wide Unicode never exceed the requested display width and proving `layout()` returns bounded metrics for `120x40`, `80x24`, `50x16`, and an undersized terminal.
 
@@ -76,7 +76,7 @@ func TestLayoutUsesActualWindowBounds(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run the focused tests and confirm RED**
+- [x] **Step 2: Run the focused tests and confirm RED**
 
 ```sh
 go test ./internal/app -run 'Test(ClipDisplay|LayoutUsesActualWindowBounds)' -count=1
@@ -84,7 +84,7 @@ go test ./internal/app -run 'Test(ClipDisplay|LayoutUsesActualWindowBounds)' -co
 
 Expected: FAIL because the new layout/display helpers do not exist and current `effectiveWidth()` deliberately expands narrow terminals.
 
-- [ ] **Step 3: Implement the layout helpers minimally**
+- [x] **Step 3: Implement the layout helpers minimally**
 
 Use `runewidth.StringWidth` for cell width. `clipDisplay` must reserve one cell for `…` when truncation is required. `layout()` must honor `m.width`/`m.height` exactly once received; only a zero/uninitialized window may use a conservative default for unit tests that do not send `WindowSizeMsg`.
 
@@ -106,7 +106,7 @@ func (m Model) layout() layoutMetrics {
 
 Replace `pad`, `clip`, and `wrapWords` call sites with display-width-aware equivalents as each touched view is migrated; do not keep two competing width systems.
 
-- [ ] **Step 4: Add rendered-bound regression tests**
+- [x] **Step 4: Add rendered-bound regression tests**
 
 Add a helper that checks every rendered line's display width and total rendered row count.
 
@@ -127,7 +127,7 @@ func assertViewFits(t *testing.T, model Model, width, height int) {
 
 Exercise `120x40`, `80x24`, and `50x16` browser views plus a `39x11` undersized fallback.
 
-- [ ] **Step 5: Run focused tests and commit**
+- [x] **Step 5: Run focused tests and commit**
 
 ```sh
 gofmt -w ./internal/app
@@ -156,7 +156,7 @@ git commit -m "refactor(tui): establish responsive layout bounds"
 - Produces: `func (m *Model) mutateBrowserView(change func())` to preserve focused `owner/name` across transformations
 - Produces: `func (m *Model) moveTo(index int)` and `func (m *Model) movePage(delta int)`
 
-- [ ] **Step 1: Write sorting tests first**
+- [x] **Step 1: Write sorting tests first**
 
 Use fixtures where primary sort keys tie so `owner/name` tie-breaking is observable. Test all five fields in both directions, default name ascending, and selection/focus preservation.
 
@@ -175,13 +175,13 @@ func TestRepositorySortDefaultsToNameAscending(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Run sorting tests and confirm RED**
+- [x] **Step 2: Run sorting tests and confirm RED**
 
 ```sh
 go test ./internal/app -run 'TestRepositorySort' -count=1
 ```
 
-- [ ] **Step 3: Implement the transformation pipeline**
+- [x] **Step 3: Implement the transformation pipeline**
 
 Move the existing search/filter logic out of `visibleRepositories()` into `transformedRepositories()`, then sort the filtered copy. Never mutate `m.data.Repositories` in place.
 
@@ -198,7 +198,7 @@ tie: full owner/name, case-insensitive then exact string
 
 Descending reverses the primary comparison while retaining deterministic full-key ordering for exact primary ties.
 
-- [ ] **Step 4: Write focus-preservation and navigation tests**
+- [x] **Step 4: Write focus-preservation and navigation tests**
 
 Add tests proving:
 
@@ -209,7 +209,7 @@ Add tests proving:
 // PageUp, Home, End clamp at boundaries.
 ```
 
-- [ ] **Step 5: Implement key handling**
+- [x] **Step 5: Implement key handling**
 
 In normal browser mode:
 
@@ -226,7 +226,7 @@ S             reverse sort direction
 
 Wrap filter/search/sort mutations in the identity-preserving helper. Owner changes may preserve selection globally but reset focus against the newly loaded owner data.
 
-- [ ] **Step 6: Run focused tests and commit**
+- [x] **Step 6: Run focused tests and commit**
 
 ```sh
 gofmt -w ./internal/app
@@ -253,7 +253,7 @@ git commit -m "feat(tui): add deterministic sorting and page navigation"
 - Produces: `func (m *Model) moveResultOffset(delta int)`
 - `actionPalette` rendering derives its visible slice from `actionIndex`; it does not need a second cursor.
 
-- [ ] **Step 1: Write failing short-terminal palette test**
+- [x] **Step 1: Write failing short-terminal palette test**
 
 Create enough synthetic action lines through the existing definitions count to prove the palette at `50x16` fits the terminal and the focused action remains visible after repeated Down presses.
 
@@ -274,17 +274,17 @@ func TestActionPaletteScrollsInsideShortTerminal(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Write failing batch-results scrolling/progress test**
+- [x] **Step 2: Write failing batch-results scrolling/progress test**
 
 Construct 20 selected repositories, start a batch, render at `50x16`, and prove the running/current row remains reachable while execution advances. After completion, `j/k`, Page Up/Page Down, Home/End scroll results without changing batch data. The fixed summary must include `Progress: current/total`, `Success`, and `Failed`.
 
-- [ ] **Step 3: Run focused tests and confirm RED**
+- [x] **Step 3: Run focused tests and confirm RED**
 
 ```sh
 go test ./internal/app -run 'Test(ActionPaletteScrolls|BatchResults.*Scroll|BatchResults.*Progress)' -count=1
 ```
 
-- [ ] **Step 4: Implement bounded modal rendering**
+- [x] **Step 4: Implement bounded modal rendering**
 
 Move `actionView`/`modalView` responsibilities into `action_view.go`. Modal width is `min(96, terminalWidth-4)` but never exceeds terminal width; modal height is bounded by available rows. Wrapped lines are sliced to fit rather than appended below the terminal.
 
@@ -302,11 +302,11 @@ enter/esc     return to browser (existing behavior)
 
 During execution, automatically move the results window so the currently running item is visible unless the user has explicitly scrolled; keep implementation minimal—one offset plus a boolean only if tests prove it is necessary.
 
-- [ ] **Step 5: Preserve destructive/custom semantics**
+- [x] **Step 5: Preserve destructive/custom semantics**
 
 Re-run existing action tests unchanged first. Review and confirm screens may wrap, but the command preview and destructive second confirmation must remain semantically identical.
 
-- [ ] **Step 6: Run focused action tests and commit**
+- [x] **Step 6: Run focused action tests and commit**
 
 ```sh
 gofmt -w ./internal/app
@@ -333,7 +333,7 @@ git commit -m "fix(tui): keep action flows within terminal bounds"
 - Produces: `func (m Model) undersizedView() string`
 - Produces: `func (m Model) repositoryRowAtMouseY(y int) (index int, ok bool)` based on `layout().ListStartY` and the current viewport start
 
-- [ ] **Step 1: Write failing help/status/undersized tests**
+- [x] **Step 1: Write failing help/status/undersized tests**
 
 Prove `?` opens help, `Esc` closes it, help fits `50x16`, and `39x11` renders only a short resize instruction within bounds.
 
@@ -348,21 +348,21 @@ func TestHelpFitsConstrainedTerminal(t *testing.T) {
 }
 ```
 
-- [ ] **Step 2: Implement responsive information hierarchy**
+- [x] **Step 2: Implement responsive information hierarchy**
 
 Wide status (`>=100`) shows owner, visible/total, selected, search, all filters, sort field/direction, and primary keys. Medium status (`72..99`) keeps counts/filter/sort and short key hints. Narrow status (`40..71`) may use two short lines but must keep visible/total, selected, active search/filter indicator, and sort indicator.
 
 `?` help lists all current bindings, including Page Up/Down, Home/End, sort, filters, owner switch, search/regex, selection, actions, and quit.
 
-- [ ] **Step 3: Write and fix mouse-after-scroll/resize tests**
+- [x] **Step 3: Write and fix mouse-after-scroll/resize tests**
 
 Use 20 repositories. Scroll the keyboard viewport, click the first visibly rendered repository row, and assert that exact repository toggles. Resize from `120x40 -> 50x16 -> 120x40`, then repeat the click. Mouse Y mapping must use layout/viewport state, never the old hard-coded `repoListStartY` assumption.
 
-- [ ] **Step 4: Preserve terminal sanitization and add wide-text regression**
+- [x] **Step 4: Preserve terminal sanitization and add wide-text regression**
 
 Keep `safeText` control/format-character stripping. Add repository names/descriptions with ANSI escape/control text and CJK characters; assert no escape sequence survives and every rendered line remains within terminal display width.
 
-- [ ] **Step 5: Run focused tests and commit**
+- [x] **Step 5: Run focused tests and commit**
 
 ```sh
 gofmt -w ./internal/app
@@ -380,7 +380,7 @@ git commit -m "feat(tui): add responsive help and resilient mouse mapping"
 - Modify: `docs/bulk-actions.md`
 - Modify: `docs/superpowers/plans/2026-08-29-tui-fundamentals.md` only to check completed boxes if the execution workflow tracks them in-file; otherwise leave the plan immutable and use the SDD ledger
 
-- [ ] **Step 1: Update user-facing controls**
+- [x] **Step 1: Update user-facing controls**
 
 Document:
 
@@ -402,11 +402,11 @@ q                 quit from browser
 
 State the default `name ascending` sort and explain that selection persists independently of filters/sort.
 
-- [ ] **Step 2: Update bulk-action docs**
+- [x] **Step 2: Update bulk-action docs**
 
 Document that palettes/results scroll inside the terminal, result navigation bindings, progress counts, and unchanged destructive confirmation behavior.
 
-- [ ] **Step 3: Run the full local verification gate**
+- [x] **Step 3: Run the full local verification gate**
 
 ```sh
 gofmt -w ./cmd ./internal
@@ -418,7 +418,7 @@ go build ./...
 
 Expected: all commands exit `0`.
 
-- [ ] **Step 4: Run the live-resize regression test set**
+- [x] **Step 4: Run the live-resize regression test set**
 
 Ensure automated tests explicitly exercise:
 
@@ -432,7 +432,7 @@ Ensure automated tests explicitly exercise:
 
 No rendered line may exceed supplied display width and no rendered view may exceed supplied height.
 
-- [ ] **Step 5: Manual TUI smoke pass**
+- [x] **Step 5: Manual TUI smoke pass**
 
 With an authenticated `gh` session and a large repository list:
 
@@ -451,7 +451,7 @@ With an authenticated `gh` session and a large repository list:
 
 Record actual terminal sizes and observations in the PR body.
 
-- [ ] **Step 6: Final commit**
+- [x] **Step 6: Final commit**
 
 ```sh
 git add README.md docs/bulk-actions.md

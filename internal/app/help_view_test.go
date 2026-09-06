@@ -127,7 +127,7 @@ func TestWideDetailsTeachFocusedRepositoryActions(t *testing.T) {
 	}
 	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})
 	view = model.View().Content
-	for _, want := range []string{"Selected for action", "Enter", "Manage selection", "g", "Open actions", "d", "Delete selected", "Deselect"} {
+	for _, want := range []string{"Selected for action", "Enter", "Manage selection", "g", "Open actions", "d", "Backup + delete", "Deselect"} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("selected guidance missing %q: %q", want, view)
 		}

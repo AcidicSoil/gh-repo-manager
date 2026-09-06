@@ -172,8 +172,11 @@ func (m Model) actionView() string {
 		lines = append(lines,
 			fmt.Sprintf("Selected: %d", len(selected)),
 			"About: "+definition.Description,
-			"[j/k] choose  [enter] continue  [esc] cancel",
 		)
+		if m.validation != "" {
+			lines = append(lines, "Validation: "+m.validation)
+		}
+		lines = append(lines, "[j/k] choose  [enter] continue  [esc] cancel")
 		return m.modalView("Bulk Actions", lines)
 	case actionParameter:
 		value := ""
@@ -208,7 +211,9 @@ func (m Model) actionView() string {
 		if request.Value != "" {
 			lines = append(lines, "Parameter: "+request.Value)
 		}
-		if len(selected) > 0 {
+		if actions.IsLifecycle(definition.Kind) {
+			lines = append(lines, "Workflow: "+definition.Description)
+		} else if len(selected) > 0 {
 			if args, err := request.Args(selected[0]); err == nil {
 				lines = append(lines, "Command: gh "+strings.Join(args, " "))
 			}
@@ -225,13 +230,26 @@ func (m Model) actionView() string {
 			fmt.Sprintf("Selected repositories: %d", len(selected)),
 		}
 		lines = append(lines, targetPreviewLines(selected, 2)...)
-		if definition.Kind == actions.Delete {
+		switch definition.Kind {
+		case actions.BackupDelete:
+			lines = append(lines,
+				"A verified recovery backup is created before deletion.",
+				"If backup verification fails, deletion does not run.",
+				"Press y to back up and delete. Press esc to cancel.",
+			)
+		case actions.RecreateEmpty:
+			lines = append(lines,
+				"A verified recovery backup is created first.",
+				"GitHub history is then removed and the repository is recreated empty.",
+				"Press y to recreate empty. Press esc to cancel.",
+			)
+		case actions.Delete:
 			lines = append(lines,
 				"This permanently deletes the selected repository from GitHub.",
-				"This cannot be undone from this TUI.",
+				"No new backup is created by this action. This cannot be undone from the TUI.",
 				"Press y to delete. Press esc to cancel.",
 			)
-		} else {
+		default:
 			lines = append(lines,
 				"This custom command may change or delete repository data.",
 				"Press y to execute. Press esc to cancel.",
@@ -317,6 +335,8 @@ func (m Model) batchResultsView() string {
 		line := item.Repository + "  " + string(item.Status)
 		if item.Error != "" {
 			line += "  " + item.Error
+		} else if item.Detail != "" {
+			line += "  " + item.Detail
 		}
 		lines = append(lines, line)
 	}

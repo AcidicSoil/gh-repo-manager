@@ -39,13 +39,13 @@ func (m Model) statusLines() []string {
 	switch {
 	case metrics.Width >= 100:
 		first = fmt.Sprintf("Owner: %s  Visible: %d/%d  Selected: %d  Search: %s  Sort: %s", owner, visible, total, len(m.selected), search, m.sortLabel())
-		second = fmt.Sprintf("Visibility: %s  Archived: %s  Fork: %s  | Enter manage  Space select  g actions  d delete  ? help  / search  q quit", m.visibilityLabel(), m.archivedLabel(), m.forkLabel())
+		second = fmt.Sprintf("Visibility: %s  Archived: %s  Fork: %s  | Enter manage  Space select  g actions  b backup  d safe-delete  ? help  q quit", m.visibilityLabel(), m.archivedLabel(), m.forkLabel())
 	case metrics.Width >= wideLayoutMinWidth:
 		first = fmt.Sprintf("Visible: %d/%d  Selected: %d  Search: %s", visible, total, len(m.selected), search)
-		second = fmt.Sprintf("Sort: %s | Enter manage | g actions | d delete | ? help | q quit", m.sortLabel())
+		second = fmt.Sprintf("Sort: %s | Enter manage | g actions | b backup | d safe-delete | ? help | q quit", m.sortLabel())
 	default:
 		first = fmt.Sprintf("Visible: %d/%d Selected: %d Search: %s", visible, total, len(m.selected), search)
-		second = "Enter manage | g actions | d delete | ? help | q quit"
+		second = "Ent manage  g actions  b back  d safe  ? help  q quit"
 	}
 	return []string{clipDisplay(first, metrics.Width), clipDisplay(second, metrics.Width)}
 }
@@ -60,8 +60,8 @@ func (m Model) helpLines() []string {
 	return []string{
 		"Getting started",
 		"j/k arrows move  Enter manage",
-		"Space select  g actions  d delete",
-		"/ search  ? close help",
+		"Space select  g actions  b backup",
+		"d backup+delete  / search  ? close",
 		"PgUp/PgDn page  Home/End first/last",
 		"Tab/]/[ owner  a select all  c clear",
 		"s/S sort  v/x/f filters  r regex",
