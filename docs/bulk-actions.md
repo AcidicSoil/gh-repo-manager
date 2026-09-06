@@ -1,17 +1,20 @@
 # Bulk actions guide
 
-`gh repo-manager` can apply one operation to the repositories you have selected in the browser. This guide documents the bulk-action behavior currently shipped on `main`.
+`gh repo-manager` can apply one operation to the repositories you have selected in the browser. This guide documents repository actions in `gh repo-manager`.
 
 ## Select repositories
 
 In the repository browser:
 
+- Press `Enter` to manage the focused repository. If nothing is selected, the TUI selects that repository and opens the action palette.
 - Move focus with `j` / `k` or the arrow keys.
 - Press `Space` to toggle the focused repository.
 - Press `a` to select every repository matching the current filters.
 - Press `c` to clear the selection.
 - Filtering and owner changes do not discard existing selections because selections are tracked by `owner/name`.
-- Press `g` to open bulk actions for the current selection. The palette scrolls inside the terminal when all actions do not fit at once.
+- Press `g` to open all actions for the current selection. Wide terminals show the action set in two columns; narrow terminals scroll the palette.
+- Press `d` to go directly to the **Delete** review for the current selection. This shortcut does not bypass review or destructive confirmation.
+- Press `?` at any time in the browser to open the complete keyboard reference.
 
 ## Built-in actions
 
@@ -32,7 +35,7 @@ The action palette currently provides:
 
 `BOOL` is `true` for `on` and `false` for `off`.
 
-The app previews built-in operations before execution. Delete and custom operations are marked destructive and require the additional confirmation used by the action flow.
+The action palette describes the focused operation and marks destructive operations with `[!]`. The review screen names the target repositories and previews the generated `gh` command. Delete and custom operations require a second destructive confirmation before execution.
 
 ## Authentication requirements
 
@@ -83,6 +86,6 @@ Operations run once per selected `owner/name`. The batch-results view stays with
 
 For result lists longer than the available viewport, use `j` / `k` or the arrow keys for single-row scrolling, `PageUp` / `PageDown` for page scrolling, and `Home` / `End` for the first / last result. `Enter` or `Esc` returns to the browser after the batch completes.
 
-Review and confirmation semantics are unchanged by scrolling: non-destructive actions execute from the review screen; destructive actions continue to a second confirmation screen before execution.
+Non-destructive actions execute from the review screen. Destructive actions continue to a second confirmation screen. The Delete confirmation states that GitHub deletion is permanent and names the selected target before `y` can execute it.
 
 The operation uses the same active GitHub CLI authentication context as the rest of `gh repo-manager`. Permissions and GitHub-side policy still determine whether an individual operation succeeds.

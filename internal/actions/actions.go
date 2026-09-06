@@ -27,6 +27,7 @@ const (
 type Definition struct {
 	Kind        Kind
 	Label       string
+	Description string
 	Destructive bool
 	Values      []string
 }
@@ -44,16 +45,16 @@ type Executor struct {
 }
 
 var definitions = []Definition{
-	{Kind: Archive, Label: "Archive"},
-	{Kind: Unarchive, Label: "Unarchive"},
-	{Kind: Visibility, Label: "Change visibility", Values: []string{"public", "private", "internal"}},
-	{Kind: Issues, Label: "Issues", Values: []string{"on", "off"}},
-	{Kind: Wiki, Label: "Wiki", Values: []string{"on", "off"}},
-	{Kind: Projects, Label: "Projects", Values: []string{"on", "off"}},
-	{Kind: Discussions, Label: "Discussions", Values: []string{"on", "off"}},
-	{Kind: SyncFork, Label: "Sync fork"},
-	{Kind: Delete, Label: "Delete", Destructive: true},
-	{Kind: Custom, Label: "Custom gh argv", Destructive: true},
+	{Kind: Archive, Label: "Archive", Description: "Archive without deleting history."},
+	{Kind: Unarchive, Label: "Unarchive", Description: "Restore an archived repository."},
+	{Kind: Visibility, Label: "Change visibility", Description: "Change who can access the repository.", Values: []string{"public", "private", "internal"}},
+	{Kind: Issues, Label: "Issues", Description: "Enable or disable GitHub Issues.", Values: []string{"on", "off"}},
+	{Kind: Wiki, Label: "Wiki", Description: "Enable or disable the repository wiki.", Values: []string{"on", "off"}},
+	{Kind: Projects, Label: "Projects", Description: "Enable or disable GitHub Projects.", Values: []string{"on", "off"}},
+	{Kind: Discussions, Label: "Discussions", Description: "Enable or disable Discussions.", Values: []string{"on", "off"}},
+	{Kind: SyncFork, Label: "Sync fork", Description: "Sync this fork with its upstream."},
+	{Kind: Delete, Label: "Delete", Description: "Permanently delete from GitHub. Requires delete_repo scope.", Destructive: true},
+	{Kind: Custom, Label: "Custom gh argv", Description: "Run your own gh command template.", Destructive: true},
 }
 
 func Definitions() []Definition {

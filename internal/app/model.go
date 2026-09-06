@@ -292,15 +292,41 @@ func (m Model) handleKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.selectAllVisible()
 	case "c":
 		m.selected = make(map[string]struct{})
-	case "g":
+	case "enter":
 		if len(m.selected) == 0 {
-			m.validation = "Select at least one repository before opening actions"
+			m.toggleFocused()
+		}
+		if len(m.selected) == 0 {
+			m.validation = "No repository available to manage"
 			return m, nil
 		}
 		m.actionStage = actionPalette
 		m.actionIndex = 0
 		m.actionValueIndex = 0
 		m.validation = ""
+	case "g":
+		if len(m.selected) == 0 {
+			m.validation = "No repository selected. Press Space to select the focused repository, then g for actions"
+			return m, nil
+		}
+		m.actionStage = actionPalette
+		m.actionIndex = 0
+		m.actionValueIndex = 0
+		m.validation = ""
+	case "d":
+		if len(m.selected) == 0 {
+			m.validation = "No repository selected. Press Space to select the focused repository, then d to review deletion"
+			return m, nil
+		}
+		for index, definition := range actions.Definitions() {
+			if definition.Kind == actions.Delete {
+				m.actionIndex = index
+				m.actionValueIndex = 0
+				m.validation = ""
+				m.actionStage = actionReview
+				break
+			}
+		}
 	case "/":
 		m.dialog = dialogPlainSearch
 		m.input = m.query
@@ -339,7 +365,7 @@ func (m Model) handleKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 func (m Model) handleDialogKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	key := message.Key()
 	if m.dialog == dialogHelp {
-		if key.Code == tea.KeyEsc {
+		if key.Code == tea.KeyEsc || message.String() == "?" {
 			m.dialog = dialogNone
 		}
 		return m, nil
@@ -741,6 +767,25 @@ func (m Model) detailLines(visible []github.Repository) []string {
 	}
 	if repository.UpdatedAt != "" {
 		lines = append(lines, "Updated: "+safeText(repository.UpdatedAt))
+	}
+	lines = append(lines, "", "Quick actions")
+	if m.isSelected(repository) {
+		lines = append(lines,
+			"Selected for action",
+			"Enter  Manage selection",
+			"Space  Deselect",
+			"g      Open actions",
+			"d      Delete selected",
+			"c      Clear selection",
+			"?      Full help",
+		)
+	} else {
+		lines = append(lines,
+			"Enter  Manage this repository",
+			"Space  Select this repository",
+			"g      Open actions after selection",
+			"?      Full help",
+		)
 	}
 	return lines
 }

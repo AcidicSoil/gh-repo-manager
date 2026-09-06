@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -58,6 +59,14 @@ func TestDefinitionsExposeParametersAndDestructiveClassification(t *testing.T) {
 	deleteDef, ok := DefinitionFor(Delete)
 	if !ok || !deleteDef.Destructive {
 		t.Fatalf("delete definition = %#v, want destructive", deleteDef)
+	}
+	if !strings.Contains(strings.ToLower(deleteDef.Description), "permanently delete") {
+		t.Fatalf("delete description = %q, want explicit permanent-delete guidance", deleteDef.Description)
+	}
+	for _, definition := range defs {
+		if strings.TrimSpace(definition.Description) == "" {
+			t.Fatalf("definition %q is missing a description", definition.Kind)
+		}
 	}
 	visibilityDef, ok := DefinitionFor(Visibility)
 	if !ok || !reflect.DeepEqual(visibilityDef.Values, []string{"public", "private", "internal"}) {

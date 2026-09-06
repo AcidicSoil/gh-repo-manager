@@ -135,22 +135,45 @@ func (m Model) actionView() string {
 	case actionPalette:
 		labels := make([]string, len(definitions))
 		for i, candidate := range definitions {
-			labels[i] = candidate.Label
-		}
-		listCapacity := m.modalCapacity() - 1
-		if listCapacity < 1 {
-			listCapacity = 1
-		}
-		start, visible := modalSlice(labels, index, listCapacity)
-		lines := make([]string, 0, len(visible)+1)
-		for i, label := range visible {
-			cursor := "  "
-			if start+i == index {
-				cursor = "> "
+			label := candidate.Label
+			if candidate.Destructive {
+				label = "[!] " + label
 			}
-			lines = append(lines, cursor+label)
+			labels[i] = label
 		}
-		lines = append(lines, "[j/k] choose  [enter] continue  [esc] cancel")
+		lines := make([]string, 0, m.modalCapacity())
+		if m.effectiveWidth() >= 80 {
+			rows := (len(labels) + 1) / 2
+			contentWidth := minInt(88, m.effectiveWidth()-8)
+			columnWidth := (contentWidth - 2) / 2
+			for row := 0; row < rows; row++ {
+				left := actionPaletteItem(labels, row, index)
+				rightIndex := row + rows
+				right := ""
+				if rightIndex < len(labels) {
+					right = actionPaletteItem(labels, rightIndex, index)
+				}
+				lines = append(lines, padDisplay(left, columnWidth)+"  "+right)
+			}
+		} else {
+			listCapacity := m.modalCapacity() - 3
+			if listCapacity < 1 {
+				listCapacity = 1
+			}
+			start, visible := modalSlice(labels, index, listCapacity)
+			for i, label := range visible {
+				cursor := "  "
+				if start+i == index {
+					cursor = "> "
+				}
+				lines = append(lines, cursor+label)
+			}
+		}
+		lines = append(lines,
+			fmt.Sprintf("Selected: %d", len(selected)),
+			"About: "+definition.Description,
+			"[j/k] choose  [enter] continue  [esc] cancel",
+		)
 		return m.modalView("Bulk Actions", lines)
 	case actionParameter:
 		value := ""
@@ -181,6 +204,7 @@ func (m Model) actionView() string {
 			"Action: " + definition.Label,
 			fmt.Sprintf("Selected repositories: %d", len(selected)),
 		}
+		lines = append(lines, targetPreviewLines(selected, 2)...)
 		if request.Value != "" {
 			lines = append(lines, "Parameter: "+request.Value)
 		}
@@ -196,16 +220,58 @@ func (m Model) actionView() string {
 		}
 		return m.modalView("Review Action", lines)
 	case actionConfirm:
-		return m.modalView("Confirm Destructive Action", []string{
+		lines := []string{
 			"Action: " + definition.Label,
 			fmt.Sprintf("Selected repositories: %d", len(selected)),
-			"Press y to execute. Press esc to cancel.",
-		})
+		}
+		lines = append(lines, targetPreviewLines(selected, 2)...)
+		if definition.Kind == actions.Delete {
+			lines = append(lines,
+				"This permanently deletes the selected repository from GitHub.",
+				"This cannot be undone from this TUI.",
+				"Press y to delete. Press esc to cancel.",
+			)
+		} else {
+			lines = append(lines,
+				"This custom command may change or delete repository data.",
+				"Press y to execute. Press esc to cancel.",
+			)
+		}
+		return m.modalView("Confirm Destructive Action", lines)
 	case actionResults:
 		return m.batchResultsView()
 	default:
 		return ""
 	}
+}
+
+func actionPaletteItem(labels []string, itemIndex, focusedIndex int) string {
+	if itemIndex < 0 || itemIndex >= len(labels) {
+		return ""
+	}
+	cursor := "  "
+	if itemIndex == focusedIndex {
+		cursor = "> "
+	}
+	return cursor + labels[itemIndex]
+}
+
+func targetPreviewLines(selected []string, limit int) []string {
+	if len(selected) == 0 || limit <= 0 {
+		return nil
+	}
+	if len(selected) == 1 {
+		return []string{"Target: " + selected[0]}
+	}
+	lines := []string{"Targets:"}
+	shown := minInt(len(selected), limit)
+	for _, repository := range selected[:shown] {
+		lines = append(lines, "  "+repository)
+	}
+	if remaining := len(selected) - shown; remaining > 0 {
+		lines = append(lines, fmt.Sprintf("  ... and %d more", remaining))
+	}
+	return lines
 }
 
 func (m Model) batchResultsView() string {

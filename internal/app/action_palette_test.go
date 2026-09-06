@@ -24,6 +24,9 @@ func TestActionPaletteRequiresSelectionAndPreservesBrowserState(t *testing.T) {
 	if strings.Contains(model.View().Content, "Bulk Actions") {
 		t.Fatalf("action palette opened without selection: %q", model.View().Content)
 	}
+	if !strings.Contains(model.View().Content, "Press Space to select") {
+		t.Fatalf("missing actionable selection guidance: %q", model.View().Content)
+	}
 
 	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})
 	model = keyUpdate(t, model, tea.Key{Text: "g", Code: 'g'})
@@ -154,5 +157,86 @@ func TestActionReviewKeepsCommandAndControlsInShortTerminal(t *testing.T) {
 		if !strings.Contains(view, want) {
 			t.Fatalf("short review missing %q: %q", want, view)
 		}
+	}
+}
+
+func TestActionPaletteExplainsFocusedActionAndRisk(t *testing.T) {
+	model := actionModel(nil)
+	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})
+	model = keyUpdate(t, model, tea.Key{Text: "g", Code: 'g'})
+	deleteIndex := -1
+	for i, definition := range actions.Definitions() {
+		if definition.Kind == actions.Delete {
+			deleteIndex = i
+			break
+		}
+	}
+	for i := 0; i < deleteIndex; i++ {
+		model = keyUpdate(t, model, tea.Key{Code: tea.KeyDown})
+	}
+	view := model.View().Content
+	for _, want := range []string{"[!] Delete", "Selected: 1", "About:", "Permanently delete"} {
+		if !strings.Contains(view, want) {
+			t.Fatalf("guided palette missing %q: %q", want, view)
+		}
+	}
+}
+
+func TestDeleteConfirmationNamesTargetAndConsequence(t *testing.T) {
+	model := actionModel(nil)
+	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})
+	model = keyUpdate(t, model, tea.Key{Text: "g", Code: 'g'})
+	deleteIndex := -1
+	for i, definition := range actions.Definitions() {
+		if definition.Kind == actions.Delete {
+			deleteIndex = i
+			break
+		}
+	}
+	for i := 0; i < deleteIndex; i++ {
+		model = keyUpdate(t, model, tea.Key{Code: tea.KeyDown})
+	}
+	model = keyUpdate(t, model, tea.Key{Code: tea.KeyEnter})
+	model = keyUpdate(t, model, tea.Key{Code: tea.KeyEnter})
+	view := model.View().Content
+	for _, want := range []string{"alice/alpha", "permanently", "cannot be undone", "Press y"} {
+		if !strings.Contains(view, want) {
+			t.Fatalf("delete confirmation missing %q: %q", want, view)
+		}
+	}
+}
+
+func TestDeleteShortcutOpensReviewForCurrentSelection(t *testing.T) {
+	model := actionModel(nil)
+	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})
+	model = keyUpdate(t, model, tea.Key{Text: "d", Code: 'd'})
+	view := model.View().Content
+	for _, want := range []string{"Review Action", "Action: Delete", "Target: alice/alpha", "gh repo delete alice/alpha --yes"} {
+		if !strings.Contains(view, want) {
+			t.Fatalf("delete shortcut missing %q: %q", want, view)
+		}
+	}
+}
+
+func TestDeleteShortcutWithoutSelectionExplainsWhatToDo(t *testing.T) {
+	model := actionModel(nil)
+	model = keyUpdate(t, model, tea.Key{Text: "d", Code: 'd'})
+	view := model.View().Content
+	if strings.Contains(view, "Review Action") || !strings.Contains(view, "Press Space to select") {
+		t.Fatalf("delete shortcut without selection did not guide safely: %q", view)
+	}
+}
+
+func TestEnterManagesFocusedRepositoryWithoutPreselection(t *testing.T) {
+	model := actionModel(nil)
+	model = keyUpdate(t, model, tea.Key{Code: tea.KeyEnter})
+	view := model.View().Content
+	for _, want := range []string{"Bulk Actions", "Selected: 1", "Archive", "[!] Delete"} {
+		if !strings.Contains(view, want) {
+			t.Fatalf("enter manage missing %q: %q", want, view)
+		}
+	}
+	if _, ok := model.selected["alice/alpha"]; !ok {
+		t.Fatalf("enter did not select focused repository: %#v", model.selected)
 	}
 }

@@ -38,18 +38,17 @@ func (m Model) statusLines() []string {
 	var first, second string
 	switch {
 	case metrics.Width >= 100:
-		first = fmt.Sprintf("Owner: %s  Visible: %d/%d  Selected: %d  Search: %s", owner, visible, total, len(m.selected), search)
-		second = fmt.Sprintf("Sort: %s  Visibility: %s  Archived: %s  Fork: %s  [?] help [j/k] move [space] select [g] actions [q] quit", m.sortLabel(), m.visibilityLabel(), m.archivedLabel(), m.forkLabel())
+		first = fmt.Sprintf("Owner: %s  Visible: %d/%d  Selected: %d  Search: %s  Sort: %s", owner, visible, total, len(m.selected), search, m.sortLabel())
+		second = fmt.Sprintf("Visibility: %s  Archived: %s  Fork: %s  | Enter manage  Space select  g actions  d delete  ? help  / search  q quit", m.visibilityLabel(), m.archivedLabel(), m.forkLabel())
 	case metrics.Width >= wideLayoutMinWidth:
 		first = fmt.Sprintf("Visible: %d/%d  Selected: %d  Search: %s", visible, total, len(m.selected), search)
-		second = fmt.Sprintf("Sort: %s  Visibility: %s  Archived: %s  Fork: %s  [?] help", m.sortLabel(), m.visibilityLabel(), m.archivedLabel(), m.forkLabel())
+		second = fmt.Sprintf("Sort: %s | Enter manage | g actions | d delete | ? help | q quit", m.sortLabel())
 	default:
 		first = fmt.Sprintf("Visible: %d/%d Selected: %d Search: %s", visible, total, len(m.selected), search)
-		second = fmt.Sprintf("Sort: %s V:%s A:%s F:%s", m.sortLabel(), m.visibilityLabel(), m.archivedLabel(), m.forkLabel())
+		second = "Enter manage | g actions | d delete | ? help | q quit"
 	}
 	return []string{clipDisplay(first, metrics.Width), clipDisplay(second, metrics.Width)}
 }
-
 func (m Model) statusRowCount() int {
 	if m.actionStage != actionNone {
 		return 1
@@ -59,17 +58,17 @@ func (m Model) statusRowCount() int {
 
 func (m Model) helpLines() []string {
 	return []string{
-		"j/k arrows  move   PgUp/PgDn  page",
-		"Home/End  first/last",
-		"Space select   a/c select all/clear",
-		"s/S sort field/reverse sort",
-		"v/x/f visibility/archived/fork",
-		"/ search   r regex   Tab ] [ owner",
-		"g bulk actions   ? help",
-		"Esc back/cancel   q quit",
+		"Getting started",
+		"j/k arrows move  Enter manage",
+		"Space select  g actions  d delete",
+		"/ search  ? close help",
+		"PgUp/PgDn page  Home/End first/last",
+		"Tab/]/[ owner  a select all  c clear",
+		"s/S sort  v/x/f filters  r regex",
+		"Safety: destructive actions confirm.",
+		"Esc back/cancel  q quit",
 	}
 }
-
 func (m Model) undersizedView() string {
 	metrics := m.layout()
 	return clipDisplay(fmt.Sprintf("Resize terminal to %dx%d", minTerminalWidth, minTerminalHeight), metrics.Width) + "\n"
