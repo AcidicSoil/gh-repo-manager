@@ -17,7 +17,7 @@ import (
 
 type LoadFunc func(context.Context) (github.Context, error)
 type OwnerLoadFunc func(context.Context, string) ([]github.Repository, error)
-type ActionRunFunc func(context.Context, actions.Request, []string) error
+type ActionRunFunc func(context.Context, actions.Request, []string) (actions.Result, error)
 
 type Model struct {
 	loader      LoadFunc
@@ -131,12 +131,14 @@ const (
 type batchItem struct {
 	Repository string
 	Status     batchStatus
+	Detail     string
 	Error      string
 }
 
 type BatchRepositoryCompletedMsg struct {
-	Index int
-	Err   error
+	Index  int
+	Result actions.Result
+	Err    error
 }
 
 const (
@@ -232,6 +234,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.batch[message.Index].Error = safeText(message.Err.Error())
 		} else {
 			m.batch[message.Index].Status = batchSuccess
+			m.batch[message.Index].Detail = safeText(message.Result.Detail)
 		}
 		next := message.Index + 1
 		if next < len(m.batch) {
@@ -292,15 +295,35 @@ func (m Model) handleKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.selectAllVisible()
 	case "c":
 		m.selected = make(map[string]struct{})
-	case "g":
+	case "enter":
 		if len(m.selected) == 0 {
-			m.validation = "Select at least one repository before opening actions"
+			m.toggleFocused()
+		}
+		if len(m.selected) == 0 {
+			m.validation = "No repository available to manage"
 			return m, nil
 		}
 		m.actionStage = actionPalette
 		m.actionIndex = 0
 		m.actionValueIndex = 0
 		m.validation = ""
+	case "g":
+		if len(m.selected) == 0 {
+			m.validation = "No repository selected. Press Space to select the focused repository, then g for actions"
+			return m, nil
+		}
+		m.actionStage = actionPalette
+		m.actionIndex = 0
+		m.actionValueIndex = 0
+		m.validation = ""
+	case "b":
+		if !m.openDirectAction(actions.Backup) {
+			m.validation = "No repository available to back up"
+		}
+	case "d":
+		if !m.openDirectAction(actions.BackupDelete) {
+			m.validation = "No repository available to back up and delete"
+		}
 	case "/":
 		m.dialog = dialogPlainSearch
 		m.input = m.query
@@ -336,10 +359,34 @@ func (m Model) handleKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m *Model) openDirectAction(kind actions.Kind) bool {
+	if len(m.selected) == 0 {
+		m.toggleFocused()
+	}
+	if len(m.selected) == 0 {
+		return false
+	}
+	for index, definition := range actions.Definitions() {
+		if definition.Kind != kind {
+			continue
+		}
+		if definition.SingleRepository && len(m.selected) != 1 {
+			m.validation = definition.Label + " requires exactly one selected repository"
+			return false
+		}
+		m.actionIndex = index
+		m.actionValueIndex = 0
+		m.validation = ""
+		m.actionStage = actionReview
+		return true
+	}
+	return false
+}
+
 func (m Model) handleDialogKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	key := message.Key()
 	if m.dialog == dialogHelp {
-		if key.Code == tea.KeyEsc {
+		if key.Code == tea.KeyEsc || message.String() == "?" {
 			m.dialog = dialogNone
 		}
 		return m, nil
@@ -401,6 +448,10 @@ func (m Model) handleActionKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		case "enter":
 			m.actionValueIndex = 0
 			m.validation = ""
+			if definition.SingleRepository && len(m.selected) != 1 {
+				m.validation = definition.Label + " requires exactly one selected repository"
+				return m, nil
+			}
 			if definition.Kind == actions.Custom {
 				m.actionInput = ""
 				m.customTemplate = nil
@@ -555,10 +606,14 @@ func (m Model) runBatchItem(index int) tea.Cmd {
 	request := m.batchRequest
 	runner := m.actionRunner
 	return func() tea.Msg {
-		ctx, cancel := context.WithTimeout(context.Background(), actionTimeout)
+		timeout := actionTimeout
+		if actions.IsLifecycle(request.Kind) {
+			timeout = 10 * time.Minute
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), timeout)
 		defer cancel()
-		err := runner(ctx, request, []string{repository})
-		return BatchRepositoryCompletedMsg{Index: index, Err: err}
+		result, err := runner(ctx, request, []string{repository})
+		return BatchRepositoryCompletedMsg{Index: index, Result: result, Err: err}
 	}
 }
 
@@ -741,6 +796,28 @@ func (m Model) detailLines(visible []github.Repository) []string {
 	}
 	if repository.UpdatedAt != "" {
 		lines = append(lines, "Updated: "+safeText(repository.UpdatedAt))
+	}
+	lines = append(lines, "", "Quick actions")
+	if m.isSelected(repository) {
+		lines = append(lines,
+			"Selected for action",
+			"Enter  Manage selection",
+			"Space  Deselect",
+			"g      Open actions",
+			"b      Backup selection",
+			"d      Backup + delete",
+			"c      Clear selection",
+			"?      Full help",
+		)
+	} else {
+		lines = append(lines,
+			"Enter  Manage this repository",
+			"Space  Select this repository",
+			"b      Backup this repository",
+			"d      Backup + delete",
+			"g      Open all actions",
+			"?      Full help",
+		)
 	}
 	return lines
 }

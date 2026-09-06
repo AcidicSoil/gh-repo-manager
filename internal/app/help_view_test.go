@@ -16,7 +16,7 @@ func TestHelpFitsConstrainedTerminal(t *testing.T) {
 	model = keyUpdate(t, model, tea.Key{Text: "?", Code: '?'})
 	assertViewFits(t, model, 50, 16)
 	view := model.View().Content
-	for _, want := range []string{"Help", "PgUp/PgDn", "sort", "bulk actions", "quit"} {
+	for _, want := range []string{"Help", "Getting started", "PgUp/PgDn", "actions", "Safety", "quit"} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("help missing %q: %q", want, view)
 		}
@@ -42,7 +42,7 @@ func TestStatusLinesFitAndExposeCoreState(t *testing.T) {
 			t.Fatalf("status width %d returned %d lines, want 2", width, len(lines))
 		}
 		joined := strings.Join(lines, " ")
-		for _, want := range []string{"Selected", "Sort", "Search"} {
+		for _, want := range []string{"Selected", "Search", "help", "actions"} {
 			if !strings.Contains(joined, want) {
 				t.Fatalf("status width %d missing %q: %#v", width, want, lines)
 			}
@@ -103,5 +103,33 @@ func TestBrowserMouseTargetsVisibleRowAfterScrollAndResize(t *testing.T) {
 	model = updated.(Model)
 	if _, ok := model.selected[want]; !ok {
 		t.Fatalf("click after resize selected %#v, want %s", model.selected, want)
+	}
+}
+
+func TestHelpQuestionMarkTogglesBackToBrowser(t *testing.T) {
+	model := NewModel(browserFixture())
+	model = keyUpdate(t, model, tea.Key{Text: "?", Code: '?'})
+	model = keyUpdate(t, model, tea.Key{Text: "?", Code: '?'})
+	if strings.Contains(model.View().Content, "│ Help") {
+		t.Fatalf("help remained open after ?: %q", model.View().Content)
+	}
+}
+
+func TestWideDetailsTeachFocusedRepositoryActions(t *testing.T) {
+	model := NewModel(browserFixture())
+	updated, _ := model.Update(tea.WindowSizeMsg{Width: 120, Height: 30})
+	model = updated.(Model)
+	view := model.View().Content
+	for _, want := range []string{"Quick actions", "Enter", "Manage this repository", "Space", "Select this repository", "?", "Full help"} {
+		if !strings.Contains(view, want) {
+			t.Fatalf("guided details missing %q: %q", want, view)
+		}
+	}
+	model = keyUpdate(t, model, tea.Key{Code: tea.KeySpace})
+	view = model.View().Content
+	for _, want := range []string{"Selected for action", "Enter", "Manage selection", "g", "Open actions", "d", "Backup + delete", "Deselect"} {
+		if !strings.Contains(view, want) {
+			t.Fatalf("selected guidance missing %q: %q", want, view)
+		}
 	}
 }
