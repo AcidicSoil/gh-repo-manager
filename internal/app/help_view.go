@@ -34,21 +34,32 @@ func (m Model) statusLines() []string {
 	total := len(m.data.Repositories)
 	owner := safeText(m.data.ActiveOwner)
 	search := m.searchLabel()
+	pair := func(label, value string) string { return m.theme.muted.Render(label + ": " + value) }
+	sep := m.theme.subtle.Render("  •  ")
 
 	var first, second string
 	switch {
 	case metrics.Width >= 100:
-		first = fmt.Sprintf("Owner: %s  Visible: %d/%d  Selected: %d  Search: %s  Sort: %s", owner, visible, total, len(m.selected), search, m.sortLabel())
-		second = fmt.Sprintf("Visibility: %s  Archived: %s  Fork: %s  | Enter manage  Space select  g actions  b backup  d safe-delete  ? help  q quit", m.visibilityLabel(), m.archivedLabel(), m.forkLabel())
+		first = pair("Owner", owner) + sep + pair("Visible", fmt.Sprintf("%d/%d", visible, total)) + sep +
+			pair("Selected", fmt.Sprintf("%d", len(m.selected))) + sep + pair("Search", search) + sep + pair("Sort", m.sortLabel())
+		second = pair("Visibility", m.visibilityLabel()) + sep + pair("Archived", m.archivedLabel()) + sep + pair("Fork", m.forkLabel()) +
+			m.theme.subtle.Render("  │  ") + m.theme.compactShortcut("Enter", "manage") + "  " + m.theme.compactShortcut("g", "actions") +
+			"  " + m.theme.compactShortcut("b", "backup") + "  " + m.theme.danger.Render("d") + m.theme.muted.Render(" safe-delete") +
+			"  " + m.theme.compactShortcut("?", "help") + "  " + m.theme.compactShortcut("q", "quit")
 	case metrics.Width >= wideLayoutMinWidth:
-		first = fmt.Sprintf("Visible: %d/%d  Selected: %d  Search: %s", visible, total, len(m.selected), search)
-		second = fmt.Sprintf("Sort: %s | Enter manage | g actions | b backup | d safe-delete | ? help | q quit", m.sortLabel())
+		first = pair("Visible", fmt.Sprintf("%d/%d", visible, total)) + sep + pair("Selected", fmt.Sprintf("%d", len(m.selected))) + sep + pair("Search", search)
+		second = pair("Sort", m.sortLabel()) + m.theme.subtle.Render("  │  ") + m.theme.compactShortcut("Enter", "manage") + "  " +
+			m.theme.compactShortcut("g", "actions") + "  " + m.theme.compactShortcut("b", "backup") + "  " + m.theme.danger.Render("d") +
+			m.theme.muted.Render(" safe-delete") + "  " + m.theme.compactShortcut("?", "help")
 	default:
-		first = fmt.Sprintf("Visible: %d/%d Selected: %d Search: %s", visible, total, len(m.selected), search)
-		second = "Ent manage  g actions  b back  d safe  ? help  q quit"
+		first = pair("Visible", fmt.Sprintf("%d/%d", visible, total)) + " " + pair("Selected", fmt.Sprintf("%d", len(m.selected))) + " " + pair("Search", search)
+		second = m.theme.key.Render("Ent") + m.theme.muted.Render(" manage ") + m.theme.key.Render("g") + m.theme.muted.Render(" actions ") +
+			m.theme.key.Render("b") + m.theme.muted.Render(" back ") + m.theme.danger.Render("d") + m.theme.muted.Render(" safe ") +
+			m.theme.key.Render("?") + m.theme.muted.Render(" help")
 	}
 	return []string{clipDisplay(first, metrics.Width), clipDisplay(second, metrics.Width)}
 }
+
 func (m Model) statusRowCount() int {
 	if m.actionStage != actionNone {
 		return 1

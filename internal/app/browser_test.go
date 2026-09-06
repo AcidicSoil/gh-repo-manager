@@ -10,6 +10,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/AcidicSoil/gh-repo-manager/internal/github"
+	"github.com/charmbracelet/x/ansi"
 )
 
 func browserFixture() github.Context {
@@ -137,9 +138,10 @@ func TestBrowserSearchDialogIsCentered(t *testing.T) {
 	lines := strings.Split(model.View().Content, "\n")
 	found := false
 	for _, line := range lines {
-		if strings.Contains(line, "│ Search") {
+		plain := ansi.Strip(line)
+		if strings.Contains(plain, "│ Search") {
 			found = true
-			if len(line)-len(strings.TrimLeft(line, " ")) == 0 {
+			if len(plain)-len(strings.TrimLeft(plain, " ")) == 0 {
 				t.Fatalf("dialog line not centered: %q", line)
 			}
 		}

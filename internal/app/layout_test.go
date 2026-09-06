@@ -11,6 +11,22 @@ import (
 	"github.com/AcidicSoil/gh-repo-manager/internal/github"
 )
 
+func TestDisplayHelpersIgnoreANSISequences(t *testing.T) {
+	styled := "\x1b[38;2;124;92;252mrepo-界-name\x1b[0m"
+	plain := "repo-界-name"
+	if got, want := displayWidth(styled), displayWidth(plain); got != want {
+		t.Fatalf("styled width = %d, want %d", got, want)
+	}
+	clipped := clipDisplay(styled, 8)
+	if got := displayWidth(clipped); got > 8 {
+		t.Fatalf("styled clipped width = %d > 8: %q", got, clipped)
+	}
+	padded := padDisplay(styled, 16)
+	if got := displayWidth(padded); got != 16 {
+		t.Fatalf("styled padded width = %d, want 16: %q", got, padded)
+	}
+}
+
 func TestClipDisplayHonorsTerminalCellWidth(t *testing.T) {
 	for _, tc := range []struct {
 		value string

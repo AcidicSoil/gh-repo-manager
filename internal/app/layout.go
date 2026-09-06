@@ -4,6 +4,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/charmbracelet/x/ansi"
 	"github.com/mattn/go-runewidth"
 )
 
@@ -68,27 +69,14 @@ func (m Model) layout() layoutMetrics {
 }
 
 func displayWidth(value string) int {
-	return runewidth.StringWidth(value)
+	return ansi.StringWidth(value)
 }
 
 func displayPrefix(value string, width int) string {
 	if width <= 0 {
 		return ""
 	}
-	var result strings.Builder
-	used := 0
-	for _, r := range value {
-		runeWidth := runewidth.RuneWidth(r)
-		if runeWidth < 0 {
-			runeWidth = 0
-		}
-		if used+runeWidth > width {
-			break
-		}
-		result.WriteRune(r)
-		used += runeWidth
-	}
-	return result.String()
+	return ansi.Cut(value, 0, width)
 }
 
 func clipDisplay(value string, width int) string {
@@ -98,10 +86,7 @@ func clipDisplay(value string, width int) string {
 	if displayWidth(value) <= width {
 		return value
 	}
-	if width == 1 {
-		return "…"
-	}
-	return displayPrefix(value, width-1) + "…"
+	return ansi.Truncate(value, width, "…")
 }
 
 func padDisplay(value string, width int) string {

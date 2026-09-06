@@ -9,7 +9,7 @@ import (
 )
 
 func TestModelViewStripsTerminalControlsFromRemoteText(t *testing.T) {
-	view := NewModel(github.Context{
+	model := NewModel(github.Context{
 		CurrentUser:   "alice\x1b[31m",
 		ActiveOwner:   "alice",
 		Organizations: []string{"acme\nspoof"},
@@ -18,7 +18,9 @@ func TestModelViewStripsTerminalControlsFromRemoteText(t *testing.T) {
 			Name:        "repo\x1b]8;;https://example.com\x07",
 			Description: "description\nspoof",
 		}},
-	}).View().Content
+	})
+	model.theme = theme{} // isolate untrusted text sanitization from renderer-owned ANSI styling
+	view := model.View().Content
 
 	if strings.ContainsRune(view, '\x1b') || strings.ContainsRune(view, '\x07') {
 		t.Fatalf("View() contains terminal control characters: %q", view)
@@ -41,6 +43,7 @@ func TestUnicodeRemoteTextStaysSanitizedAndWithinBounds(t *testing.T) {
 	})
 	updated, _ := model.Update(tea.WindowSizeMsg{Width: 50, Height: 16})
 	model = updated.(Model)
+	model.theme = theme{} // isolate untrusted text sanitization from renderer-owned ANSI styling
 	view := model.View().Content
 	if strings.ContainsRune(view, '\x1b') || strings.ContainsRune(view, '\x07') || strings.Contains(view, "説明\nspoof") {
 		t.Fatalf("sanitization failed: %q", view)
