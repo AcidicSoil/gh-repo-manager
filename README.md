@@ -86,6 +86,26 @@ Repositories default to **name ascending**. Sorting is deterministic and can use
 
 The TUI responds to live terminal resizing. Normal layouts support `120x40`, `80x24`, and `50x16`; below `40x12` the app shows a concise resize instruction instead of overflowing. Wide action palettes use two columns so the complete built-in action set remains discoverable; narrow palettes scroll inside the terminal. The focused action includes a plain-language description. Reviews name the affected repository targets. Built-in actions are previewed before execution; delete and custom operations require an additional confirmation. Custom operations accept a JSON array of `gh` arguments containing exactly one `{repo}` item, for example `["repo","view","{repo}","--json","name"]`.
 
+## GitHub Actions permissions
+
+Manage Actions permissions with the same GitHub CLI session used by the TUI:
+
+```sh
+gh repo-manager actions status all
+gh repo-manager actions status repo-one OWNER/repo-two
+gh repo-manager actions disable repo-one repo-two
+gh repo-manager actions disable all --dry-run
+gh repo-manager actions enable all --owner SomeOrg --yes
+```
+
+`enable` and `disable` confirm before changing anything unless `--yes` is supplied.
+`--dry-run` previews every target without performing a mutation. `status` is read-only
+and needs no confirmation. Repository targets accept names, `OWNER/repo`, and
+`https://github.com/OWNER/repo` URLs; `all` cannot be combined with explicit targets.
+The `all` selector uses the GitHub CLI repository list limit of 1000.
+The command continues after individual repository errors but returns exit code 1 if any fail.
+You must have repository admin permission and token authorization to change Actions settings.
+
 ## Recovery and clean-reset commands
 
 Run `gh repo-manager` without arguments for the TUI. Recovery commands also work directly:

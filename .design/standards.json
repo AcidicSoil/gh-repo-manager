@@ -1,0 +1,1353 @@
+{
+  "schemaVersion": "ppm-project-standards/v1",
+  "project": {
+    "root": ".",
+    "stack": {
+      "signals": [
+        "design-doc",
+        "go",
+        "terminal-ui"
+      ],
+      "evidence": [
+        "DESIGN.md",
+        "go.mod"
+      ],
+      "fingerprint": "d7c54d2263af593ee756145f9ff36739fb72ceeca55713680e1ff46bd5d7314e"
+    }
+  },
+  "catalog": {
+    "source": "orchestkit",
+    "skills": [
+      {
+        "name": "accessibility",
+        "domain": "frontend",
+        "rules": 10
+      },
+      {
+        "name": "agent-orchestration",
+        "domain": "orchestration",
+        "rules": 4
+      },
+      {
+        "name": "ai-ui-generation",
+        "domain": "frontend",
+        "rules": 8
+      },
+      {
+        "name": "analytics",
+        "domain": "orchestration",
+        "rules": 5
+      },
+      {
+        "name": "animation-motion-design",
+        "domain": "frontend",
+        "rules": 6
+      },
+      {
+        "name": "api-design",
+        "domain": "backend",
+        "rules": 14
+      },
+      {
+        "name": "architecture-decision-record",
+        "domain": "architecture",
+        "rules": 3
+      },
+      {
+        "name": "architecture-patterns",
+        "domain": "architecture",
+        "rules": 13
+      },
+      {
+        "name": "assess",
+        "domain": "testing",
+        "rules": 2
+      },
+      {
+        "name": "async-jobs",
+        "domain": "backend",
+        "rules": 6
+      },
+      {
+        "name": "audit-activation",
+        "domain": "orchestration",
+        "rules": 2
+      },
+      {
+        "name": "audit-full",
+        "domain": "testing",
+        "rules": 2
+      },
+      {
+        "name": "auto",
+        "domain": "orchestration",
+        "rules": 0
+      },
+      {
+        "name": "bare-eval",
+        "domain": "orchestration",
+        "rules": 3
+      },
+      {
+        "name": "brainstorm",
+        "domain": "planning",
+        "rules": 4
+      },
+      {
+        "name": "browser-tools",
+        "domain": "orchestration",
+        "rules": 6
+      },
+      {
+        "name": "business-case",
+        "domain": "planning",
+        "rules": 2
+      },
+      {
+        "name": "careful",
+        "domain": "orchestration",
+        "rules": 0
+      },
+      {
+        "name": "chain-patterns",
+        "domain": "orchestration",
+        "rules": 4
+      },
+      {
+        "name": "ci-debug",
+        "domain": "platform",
+        "rules": 0
+      },
+      {
+        "name": "ci-sentinel",
+        "domain": "platform",
+        "rules": 0
+      },
+      {
+        "name": "code-review-playbook",
+        "domain": "testing",
+        "rules": 5
+      },
+      {
+        "name": "commit",
+        "domain": "delivery",
+        "rules": 9
+      },
+      {
+        "name": "competitive-analysis",
+        "domain": "planning",
+        "rules": 1
+      },
+      {
+        "name": "component-search",
+        "domain": "frontend",
+        "rules": 0
+      },
+      {
+        "name": "configure",
+        "domain": "orchestration",
+        "rules": 2
+      },
+      {
+        "name": "cover",
+        "domain": "testing",
+        "rules": 0
+      },
+      {
+        "name": "create-pr",
+        "domain": "delivery",
+        "rules": 6
+      },
+      {
+        "name": "database-patterns",
+        "domain": "backend",
+        "rules": 10
+      },
+      {
+        "name": "demo-producer",
+        "domain": "delivery",
+        "rules": 4
+      },
+      {
+        "name": "design-context-extract",
+        "domain": "frontend",
+        "rules": 0
+      },
+      {
+        "name": "design-import",
+        "domain": "frontend",
+        "rules": 0
+      },
+      {
+        "name": "design-ship",
+        "domain": "frontend",
+        "rules": 0
+      },
+      {
+        "name": "design-stylecards",
+        "domain": "frontend",
+        "rules": 0
+      },
+      {
+        "name": "design-system-tokens",
+        "domain": "frontend",
+        "rules": 8
+      },
+      {
+        "name": "design-to-code",
+        "domain": "frontend",
+        "rules": 1
+      },
+      {
+        "name": "dev",
+        "domain": "platform",
+        "rules": 4
+      },
+      {
+        "name": "devops-deployment",
+        "domain": "platform",
+        "rules": 6
+      },
+      {
+        "name": "distributed-systems",
+        "domain": "backend",
+        "rules": 11
+      },
+      {
+        "name": "doctor",
+        "domain": "orchestration",
+        "rules": 2
+      },
+      {
+        "name": "documentation-patterns",
+        "domain": "delivery",
+        "rules": 5
+      },
+      {
+        "name": "domain-driven-design",
+        "domain": "architecture",
+        "rules": 3
+      },
+      {
+        "name": "dream",
+        "domain": "orchestration",
+        "rules": 0
+      },
+      {
+        "name": "emulate-seed",
+        "domain": "testing",
+        "rules": 5
+      },
+      {
+        "name": "error-analysis",
+        "domain": "ai",
+        "rules": 0
+      },
+      {
+        "name": "errors",
+        "domain": "orchestration",
+        "rules": 2
+      },
+      {
+        "name": "expect",
+        "domain": "testing",
+        "rules": 5
+      },
+      {
+        "name": "explore",
+        "domain": "orchestration",
+        "rules": 5
+      },
+      {
+        "name": "figma-design-handoff",
+        "domain": "frontend",
+        "rules": 5
+      },
+      {
+        "name": "fix-issue",
+        "domain": "delivery",
+        "rules": 4
+      },
+      {
+        "name": "freeze",
+        "domain": "orchestration",
+        "rules": 0
+      },
+      {
+        "name": "github-operations",
+        "domain": "delivery",
+        "rules": 2
+      },
+      {
+        "name": "glyph",
+        "domain": "orchestration",
+        "rules": 4
+      },
+      {
+        "name": "golden-dataset",
+        "domain": "ai",
+        "rules": 6
+      },
+      {
+        "name": "help",
+        "domain": "orchestration",
+        "rules": 2
+      },
+      {
+        "name": "i18n-date-patterns",
+        "domain": "frontend",
+        "rules": 3
+      },
+      {
+        "name": "implement",
+        "domain": "delivery",
+        "rules": 6
+      },
+      {
+        "name": "interaction-patterns",
+        "domain": "frontend",
+        "rules": 10
+      },
+      {
+        "name": "issue-progress-tracking",
+        "domain": "delivery",
+        "rules": 2
+      },
+      {
+        "name": "json-render-catalog",
+        "domain": "frontend",
+        "rules": 3
+      },
+      {
+        "name": "langgraph",
+        "domain": "ai",
+        "rules": 41
+      },
+      {
+        "name": "llm-integration",
+        "domain": "ai",
+        "rules": 20
+      },
+      {
+        "name": "market-sizing",
+        "domain": "planning",
+        "rules": 1
+      },
+      {
+        "name": "mcp-patterns",
+        "domain": "ai",
+        "rules": 14
+      },
+      {
+        "name": "mcp-visual-output",
+        "domain": "ai",
+        "rules": 4
+      },
+      {
+        "name": "memory",
+        "domain": "orchestration",
+        "rules": 2
+      },
+      {
+        "name": "memory-fabric",
+        "domain": "orchestration",
+        "rules": 2
+      },
+      {
+        "name": "monitoring-observability",
+        "domain": "platform",
+        "rules": 5
+      },
+      {
+        "name": "multi-surface-render",
+        "domain": "frontend",
+        "rules": 5
+      },
+      {
+        "name": "multimodal-llm",
+        "domain": "ai",
+        "rules": 9
+      },
+      {
+        "name": "okr-design",
+        "domain": "planning",
+        "rules": 5
+      },
+      {
+        "name": "page-serve",
+        "domain": "platform",
+        "rules": 0
+      },
+      {
+        "name": "paired-probe",
+        "domain": "testing",
+        "rules": 0
+      },
+      {
+        "name": "performance",
+        "domain": "platform",
+        "rules": 23
+      },
+      {
+        "name": "portless",
+        "domain": "platform",
+        "rules": 0
+      },
+      {
+        "name": "prd-to-goal",
+        "domain": "planning",
+        "rules": 0
+      },
+      {
+        "name": "prioritization",
+        "domain": "planning",
+        "rules": 3
+      },
+      {
+        "name": "product-analytics",
+        "domain": "planning",
+        "rules": 3
+      },
+      {
+        "name": "product-frameworks",
+        "domain": "planning",
+        "rules": 18
+      },
+      {
+        "name": "prompt-focus",
+        "domain": "unclassified",
+        "rules": 0
+      },
+      {
+        "name": "python-backend",
+        "domain": "backend",
+        "rules": 12
+      },
+      {
+        "name": "quality-gates",
+        "domain": "testing",
+        "rules": 3
+      },
+      {
+        "name": "rag-retrieval",
+        "domain": "ai",
+        "rules": 30
+      },
+      {
+        "name": "react-server-components-framework",
+        "domain": "frontend",
+        "rules": 5
+      },
+      {
+        "name": "release-management",
+        "domain": "delivery",
+        "rules": 2
+      },
+      {
+        "name": "release-sync",
+        "domain": "delivery",
+        "rules": 0
+      },
+      {
+        "name": "remember",
+        "domain": "orchestration",
+        "rules": 3
+      },
+      {
+        "name": "responsive-patterns",
+        "domain": "frontend",
+        "rules": 10
+      },
+      {
+        "name": "review-pr",
+        "domain": "testing",
+        "rules": 3
+      },
+      {
+        "name": "scope-appropriate-architecture",
+        "domain": "architecture",
+        "rules": 3
+      },
+      {
+        "name": "security-patterns",
+        "domain": "security",
+        "rules": 6
+      },
+      {
+        "name": "setup",
+        "domain": "orchestration",
+        "rules": 5
+      },
+      {
+        "name": "storybook-mcp-integration",
+        "domain": "frontend",
+        "rules": 3
+      },
+      {
+        "name": "storybook-testing",
+        "domain": "frontend",
+        "rules": 7
+      },
+      {
+        "name": "swarm-migrate",
+        "domain": "delivery",
+        "rules": 0
+      },
+      {
+        "name": "task-dependency-patterns",
+        "domain": "orchestration",
+        "rules": 3
+      },
+      {
+        "name": "telemetry-inspect",
+        "domain": "orchestration",
+        "rules": 0
+      },
+      {
+        "name": "testing-e2e",
+        "domain": "testing",
+        "rules": 7
+      },
+      {
+        "name": "testing-integration",
+        "domain": "testing",
+        "rules": 8
+      },
+      {
+        "name": "testing-llm",
+        "domain": "testing",
+        "rules": 2
+      },
+      {
+        "name": "testing-perf",
+        "domain": "testing",
+        "rules": 6
+      },
+      {
+        "name": "testing-unit",
+        "domain": "testing",
+        "rules": 8
+      },
+      {
+        "name": "ui-components",
+        "domain": "frontend",
+        "rules": 15
+      },
+      {
+        "name": "user-research",
+        "domain": "planning",
+        "rules": 3
+      },
+      {
+        "name": "verify",
+        "domain": "testing",
+        "rules": 2
+      },
+      {
+        "name": "visualize-plan",
+        "domain": "planning",
+        "rules": 1
+      },
+      {
+        "name": "vite-advanced",
+        "domain": "frontend",
+        "rules": 4
+      },
+      {
+        "name": "web-research-workflow",
+        "domain": "planning",
+        "rules": 4
+      },
+      {
+        "name": "write-prd",
+        "domain": "planning",
+        "rules": 3
+      },
+      {
+        "name": "zustand-patterns",
+        "domain": "frontend",
+        "rules": 3
+      }
+    ],
+    "fingerprint": "0f3f41cab7acc75d7345cfb72f8aef12b01199cb8729be23a65903328b7a59ba"
+  },
+  "design": {
+    "expected": "required",
+    "path": "DESIGN.md",
+    "present": true,
+    "digest": "67f7a4f3a3b9031e6ef36c843e71886d4c4392d62ce60ba1161c88f80a0d3929"
+  },
+  "assessments": {
+    "orchestkit:src/skills/api-design/SKILL.md": {
+      "domain": "backend",
+      "kind": "skill",
+      "sourceDigest": "c04a170d59cfa09f8c280b690476a02544b0092968f78d962dd883a2712b4080",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/api-design/rules/errors-agent-facing.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "bea5b3f8f1a8471e07cc59b265e526fbbb65ff65ec26ab9c842eab368c5b120f",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/api-design/rules/framework-openapi.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "17c770ef2dd178d9ffd516b6348a125be8d1a6be58e4cf421f3e6139d63dd2a3",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/api-design/rules/framework-resource-modeling.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "759ca8ffaeda257c4f688d69293b85f3da6381ac59f65ff4245be774fda9dace",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/api-design/rules/framework-rest-conventions.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "0fb10740febaeb188145ec5cbf502c02e443ab25e9f8f72d110aa9dd35dc4bca",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/api-design/rules/graphql-schema.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "41e2f5084ecff2b1431b111290ccf2ec34c032b43783c8505c39f2f5fc9192a8",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/api-design/rules/graphql-strawberry.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "d885d9131441dca3d1c71b070c836f84c28348f3532755f5308b6a5056ca498e",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/api-design/rules/grpc-service.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "457dd8116e34cab0c4ce4294dee83430456d347897c256e79b0a8541b5ee7be3",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/api-design/rules/grpc-streaming.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "72e2a88f04d8bb2f68315583ee78662272225da6d0e795dd954e1f2d4bc14369",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/api-design/rules/messaging-integrations.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "546a28d326166efc847461b5eb362d11b88cf2e2b477447a1baa1ff06cb3fdb8",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/api-design/rules/payload-cms.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "bd8fd012101646251ff02586eade0a05dfa0b8ed6788653129f8af9c6052a6d0",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/api-design/rules/streaming-sse.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "619458cf4e8fd798e3273cf605e1fd85884db385b4e3358e07c1a1479670094d",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/api-design/rules/streaming-websocket.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "2ca380235dd36cfc50bf14d60219dc2dc98e6784dfded0d9a6db0724a7bb4f0d",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/api-design/rules/versioning-header.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "8e3f8ff65f96cefda3f2b4ff8b726637aed4621377134534826d9c22d77fe360",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/api-design/rules/versioning-url-path.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "6ab629916ea34d1bddf001f918304573efeb94ec95d22119ce4a74c7419115e3",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/python-backend/SKILL.md": {
+      "domain": "backend",
+      "kind": "skill",
+      "sourceDigest": "04fbcbed95781dcf331412f7a93ded2057e6cb49a11aa34ad5758bc9393b9e91",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/python-backend/rules/asyncio-cancellation.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "0e2795586c204b97cae286b1f09217037fc865078419122a2be34383b844d32a",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/python-backend/rules/asyncio-structured.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "013c74c146054a8d1836aa433db5f4c9d98ead523b45432652de740f47214949",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/python-backend/rules/asyncio-taskgroup.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "65917902e8f47032fdf2f4ab41dc3e8c3dd32518b47edfaa952f4c8eb9d22a30",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/python-backend/rules/fastapi-background.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "45e2b533056ac166ae0d07758db5aa49187cbcaefca14d20283220f5235e0b77",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/python-backend/rules/fastapi-dependencies.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "646fa277d1879b892036926699e479c20674cb936b58cb1bf6c1da7640962345",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/python-backend/rules/fastapi-middleware.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "1262e37b24381eef8622f541ccc01e67096f0f63e2a8b540d7b9f81fc146fc6c",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/python-backend/rules/pooling-database.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "6aeae6b2a2a867953eec66c17f3209fbefe592296267d0543c695e4a54d99a08",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/python-backend/rules/pooling-http.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "4232fc509662a83162ae8de9c0242b79152835030ee99505783acbe65f3d49ac",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/python-backend/rules/pooling-tuning.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "b40034304e63cf3ad1589338d169687e77046a37dbd15a56744faefec758858a",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/python-backend/rules/sqlalchemy-migrations.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "957490dade5103cb91aa8a8110691aca96768518da6a8ada2552d3aa8dbfd155",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/python-backend/rules/sqlalchemy-relationships.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "3fb91b9c9a9f729a01cba03b78ec126aea41494db6a4a763c8b754e416e05f83",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/python-backend/rules/sqlalchemy-sessions.md": {
+      "domain": "backend",
+      "kind": "rule",
+      "sourceDigest": "b4c39c3f363069e28a2735be3a0cffd22572fe3293218d0c15384985b16ce301",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/SKILL.md": {
+      "domain": "testing",
+      "kind": "skill",
+      "sourceDigest": "a4fda123f1ed18dbfa1959a517d0852602b1ca6caa6faa24ede176ab4e5bbf6a",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/emulate-stateful-testing.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "9c7e1e487a3340dfe5639fd9f6d810f87fac6ce5e2987a8374fcbd554436493f",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/integration-api.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "b924dc7c421d92ffee1eb76f886042fef096f7f06ece60e20394ee83fe0a08c4",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/integration-component.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "a469c935902d156243b04ebb90f43e2b68ba39b98c3d500928688a20b9dff63e",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/integration-database.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "cb5400fc9f131dec0e9c8e346f04437ee86d14b9cf99a7a6a7a89e68dfa4ccfc",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/validation-zod-schema.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "54dc0b302696ef71b9f3ea8a91a9e575c7861acb1b0c3e1007ddc22ca4acd5c6",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/verification-contract.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "3c745ac18ab2875f51b9f0b05c36f50d94fa1fc78902a18361fb5b4cf4ddf565",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/verification-stateful.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "b1caaa32245a45c7769f7fbefa0fe9f6cfe903b3a05fb319a5dde03212038f98",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/verification-techniques.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "f3edde809172f6a3f100d1ae41f000e95da215ac99608178404d294e823278d7",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    }
+  },
+  "findings": [],
+  "proposals": [],
+  "updatedAt": "2026-10-29T18:41:39+00:00",
+  "featureMap": {
+    "schemaVersion": "ppm-feature-work-map/v1",
+    "objective": "Add GitHub Actions permissions enable disable status CLI with bulk repositories",
+    "mode": "targeted",
+    "features": [
+      "backend-api",
+      "testing-integration"
+    ],
+    "dependencies": [],
+    "paths": [
+      "internal/command/actions_cli.go",
+      "internal/command/actions_cli_test.go",
+      "cmd/gh-repo-manager/main.go"
+    ],
+    "questions": [],
+    "featureRules": {
+      "backend-api": [
+        "orchestkit:src/skills/api-design/SKILL.md",
+        "orchestkit:src/skills/api-design/rules/errors-agent-facing.md",
+        "orchestkit:src/skills/api-design/rules/framework-openapi.md",
+        "orchestkit:src/skills/api-design/rules/framework-resource-modeling.md",
+        "orchestkit:src/skills/api-design/rules/framework-rest-conventions.md",
+        "orchestkit:src/skills/api-design/rules/graphql-schema.md",
+        "orchestkit:src/skills/api-design/rules/graphql-strawberry.md",
+        "orchestkit:src/skills/api-design/rules/grpc-service.md",
+        "orchestkit:src/skills/api-design/rules/grpc-streaming.md",
+        "orchestkit:src/skills/api-design/rules/messaging-integrations.md",
+        "orchestkit:src/skills/api-design/rules/payload-cms.md",
+        "orchestkit:src/skills/api-design/rules/streaming-sse.md",
+        "orchestkit:src/skills/api-design/rules/streaming-websocket.md",
+        "orchestkit:src/skills/api-design/rules/versioning-header.md",
+        "orchestkit:src/skills/api-design/rules/versioning-url-path.md",
+        "orchestkit:src/skills/python-backend/SKILL.md",
+        "orchestkit:src/skills/python-backend/rules/asyncio-cancellation.md",
+        "orchestkit:src/skills/python-backend/rules/asyncio-structured.md",
+        "orchestkit:src/skills/python-backend/rules/asyncio-taskgroup.md",
+        "orchestkit:src/skills/python-backend/rules/fastapi-background.md",
+        "orchestkit:src/skills/python-backend/rules/fastapi-dependencies.md",
+        "orchestkit:src/skills/python-backend/rules/fastapi-middleware.md",
+        "orchestkit:src/skills/python-backend/rules/pooling-database.md",
+        "orchestkit:src/skills/python-backend/rules/pooling-http.md",
+        "orchestkit:src/skills/python-backend/rules/pooling-tuning.md",
+        "orchestkit:src/skills/python-backend/rules/sqlalchemy-migrations.md",
+        "orchestkit:src/skills/python-backend/rules/sqlalchemy-relationships.md",
+        "orchestkit:src/skills/python-backend/rules/sqlalchemy-sessions.md"
+      ],
+      "testing-integration": [
+        "orchestkit:src/skills/testing-integration/SKILL.md",
+        "orchestkit:src/skills/testing-integration/rules/emulate-stateful-testing.md",
+        "orchestkit:src/skills/testing-integration/rules/integration-api.md",
+        "orchestkit:src/skills/testing-integration/rules/integration-component.md",
+        "orchestkit:src/skills/testing-integration/rules/integration-database.md",
+        "orchestkit:src/skills/testing-integration/rules/validation-zod-schema.md",
+        "orchestkit:src/skills/testing-integration/rules/verification-contract.md",
+        "orchestkit:src/skills/testing-integration/rules/verification-stateful.md",
+        "orchestkit:src/skills/testing-integration/rules/verification-techniques.md"
+      ]
+    },
+    "ruleIds": [
+      "orchestkit:src/skills/api-design/SKILL.md",
+      "orchestkit:src/skills/api-design/rules/errors-agent-facing.md",
+      "orchestkit:src/skills/api-design/rules/framework-openapi.md",
+      "orchestkit:src/skills/api-design/rules/framework-resource-modeling.md",
+      "orchestkit:src/skills/api-design/rules/framework-rest-conventions.md",
+      "orchestkit:src/skills/api-design/rules/graphql-schema.md",
+      "orchestkit:src/skills/api-design/rules/graphql-strawberry.md",
+      "orchestkit:src/skills/api-design/rules/grpc-service.md",
+      "orchestkit:src/skills/api-design/rules/grpc-streaming.md",
+      "orchestkit:src/skills/api-design/rules/messaging-integrations.md",
+      "orchestkit:src/skills/api-design/rules/payload-cms.md",
+      "orchestkit:src/skills/api-design/rules/streaming-sse.md",
+      "orchestkit:src/skills/api-design/rules/streaming-websocket.md",
+      "orchestkit:src/skills/api-design/rules/versioning-header.md",
+      "orchestkit:src/skills/api-design/rules/versioning-url-path.md",
+      "orchestkit:src/skills/python-backend/SKILL.md",
+      "orchestkit:src/skills/python-backend/rules/asyncio-cancellation.md",
+      "orchestkit:src/skills/python-backend/rules/asyncio-structured.md",
+      "orchestkit:src/skills/python-backend/rules/asyncio-taskgroup.md",
+      "orchestkit:src/skills/python-backend/rules/fastapi-background.md",
+      "orchestkit:src/skills/python-backend/rules/fastapi-dependencies.md",
+      "orchestkit:src/skills/python-backend/rules/fastapi-middleware.md",
+      "orchestkit:src/skills/python-backend/rules/pooling-database.md",
+      "orchestkit:src/skills/python-backend/rules/pooling-http.md",
+      "orchestkit:src/skills/python-backend/rules/pooling-tuning.md",
+      "orchestkit:src/skills/python-backend/rules/sqlalchemy-migrations.md",
+      "orchestkit:src/skills/python-backend/rules/sqlalchemy-relationships.md",
+      "orchestkit:src/skills/python-backend/rules/sqlalchemy-sessions.md",
+      "orchestkit:src/skills/testing-integration/SKILL.md",
+      "orchestkit:src/skills/testing-integration/rules/emulate-stateful-testing.md",
+      "orchestkit:src/skills/testing-integration/rules/integration-api.md",
+      "orchestkit:src/skills/testing-integration/rules/integration-component.md",
+      "orchestkit:src/skills/testing-integration/rules/integration-database.md",
+      "orchestkit:src/skills/testing-integration/rules/validation-zod-schema.md",
+      "orchestkit:src/skills/testing-integration/rules/verification-contract.md",
+      "orchestkit:src/skills/testing-integration/rules/verification-stateful.md",
+      "orchestkit:src/skills/testing-integration/rules/verification-techniques.md"
+    ],
+    "ruleDigest": "507031ff57a4071fa88f52ac1c2b117accd6812e815603b023e40b3ccfc69f4a",
+    "taskEvidence": {
+      "orchestkit:src/skills/api-design/SKILL.md": {
+        "path": "internal/command/actions_cli.go",
+        "sha256": "14c07d46eedd6e395876c01ded46aae411a3379e1a0fdcc2080b00a1c72171d4",
+        "note": "GitHub Actions permissions REST adapter and per-repository error reporting"
+      },
+      "orchestkit:src/skills/api-design/rules/errors-agent-facing.md": {
+        "path": "internal/command/actions_cli.go",
+        "sha256": "14c07d46eedd6e395876c01ded46aae411a3379e1a0fdcc2080b00a1c72171d4",
+        "note": "GitHub Actions permissions REST adapter and per-repository error reporting"
+      },
+      "orchestkit:src/skills/api-design/rules/framework-openapi.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/api-design/rules/framework-resource-modeling.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/api-design/rules/framework-rest-conventions.md": {
+        "path": "internal/command/actions_cli.go",
+        "sha256": "14c07d46eedd6e395876c01ded46aae411a3379e1a0fdcc2080b00a1c72171d4",
+        "note": "GitHub Actions permissions REST adapter and per-repository error reporting"
+      },
+      "orchestkit:src/skills/api-design/rules/graphql-schema.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/api-design/rules/graphql-strawberry.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/api-design/rules/grpc-service.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/api-design/rules/grpc-streaming.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/api-design/rules/messaging-integrations.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/api-design/rules/payload-cms.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/api-design/rules/streaming-sse.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/api-design/rules/streaming-websocket.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/api-design/rules/versioning-header.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/api-design/rules/versioning-url-path.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/python-backend/SKILL.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/python-backend/rules/asyncio-cancellation.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/python-backend/rules/asyncio-structured.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/python-backend/rules/asyncio-taskgroup.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/python-backend/rules/fastapi-background.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/python-backend/rules/fastapi-dependencies.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/python-backend/rules/fastapi-middleware.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/python-backend/rules/pooling-database.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/python-backend/rules/pooling-http.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/python-backend/rules/pooling-tuning.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/python-backend/rules/sqlalchemy-migrations.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/python-backend/rules/sqlalchemy-relationships.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/python-backend/rules/sqlalchemy-sessions.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/testing-integration/SKILL.md": {
+        "path": "internal/command/actions_cli_test.go",
+        "sha256": "b7d663fb6cf704f492247edc0680217ec34b21074a24d3646a45337c7fc1badf",
+        "note": "Boundary tests use injected gh runner: status, dry-run, confirmations, batch errors"
+      },
+      "orchestkit:src/skills/testing-integration/rules/emulate-stateful-testing.md": {
+        "path": "internal/command/actions_cli_test.go",
+        "sha256": "b7d663fb6cf704f492247edc0680217ec34b21074a24d3646a45337c7fc1badf",
+        "note": "Boundary tests use injected gh runner: status, dry-run, confirmations, batch errors"
+      },
+      "orchestkit:src/skills/testing-integration/rules/integration-api.md": {
+        "path": "internal/command/actions_cli_test.go",
+        "sha256": "b7d663fb6cf704f492247edc0680217ec34b21074a24d3646a45337c7fc1badf",
+        "note": "Boundary tests use injected gh runner: status, dry-run, confirmations, batch errors"
+      },
+      "orchestkit:src/skills/testing-integration/rules/integration-component.md": {
+        "path": "internal/command/actions_cli_test.go",
+        "sha256": "b7d663fb6cf704f492247edc0680217ec34b21074a24d3646a45337c7fc1badf",
+        "note": "Boundary tests use injected gh runner: status, dry-run, confirmations, batch errors"
+      },
+      "orchestkit:src/skills/testing-integration/rules/integration-database.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/testing-integration/rules/validation-zod-schema.md": {
+        "path": "go.mod",
+        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
+        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      },
+      "orchestkit:src/skills/testing-integration/rules/verification-contract.md": {
+        "path": "internal/command/actions_cli_test.go",
+        "sha256": "b7d663fb6cf704f492247edc0680217ec34b21074a24d3646a45337c7fc1badf",
+        "note": "Boundary tests use injected gh runner: status, dry-run, confirmations, batch errors"
+      },
+      "orchestkit:src/skills/testing-integration/rules/verification-stateful.md": {
+        "path": "internal/command/actions_cli_test.go",
+        "sha256": "b7d663fb6cf704f492247edc0680217ec34b21074a24d3646a45337c7fc1badf",
+        "note": "Boundary tests use injected gh runner: status, dry-run, confirmations, batch errors"
+      },
+      "orchestkit:src/skills/testing-integration/rules/verification-techniques.md": {
+        "path": "internal/command/actions_cli_test.go",
+        "sha256": "b7d663fb6cf704f492247edc0680217ec34b21074a24d3646a45337c7fc1badf",
+        "note": "Boundary tests use injected gh runner: status, dry-run, confirmations, batch errors"
+      }
+    }
+  },
+  "retrofitCandidates": []
+}

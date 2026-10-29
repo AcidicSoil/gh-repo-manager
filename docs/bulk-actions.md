@@ -41,6 +41,17 @@ The action palette currently provides:
 
 The action palette describes the focused operation and marks destructive operations with `[!]`. Focus uses a full-row highlight, destructive labels and confirmations use the danger treatment, and batch results distinguish running, success, and failure states. These colors are supplemental; the same markers and status words remain present with `NO_COLOR`. The review screen names the target repositories. Single-command actions preview the generated `gh` command; lifecycle actions describe the managed workflow instead. Backup + delete, Recreate empty, raw Delete, and custom operations require a second destructive confirmation before execution. Recreate empty accepts exactly one selected repository in the TUI.
 
+## GitHub Actions permissions (CLI)
+
+Use `gh repo-manager actions enable|disable|status <repo...|all>` to manage GitHub
+Actions independently of Issues, Wiki, and Discussions. The command accepts
+`--owner`, `--dry-run`, and `--yes`. It displays the affected targets and prompts
+for confirmation before mutations (unless `--yes` is supplied), preserves
+per-repository success/error output, and exits nonzero after any failure.
+
+The Actions permissions command is CLI-only; it does not add a new TUI palette
+item or alter existing action shortcuts.
+
 ## Authentication requirements
 
 Bulk actions use the same active GitHub CLI authentication context as repository discovery. A normal browser-based `gh auth login` supplies GitHub CLI's baseline scopes (`repo`, `read:org`, and `gist`), but GitHub CLI documents one additional requirement for the built-in action set: repository deletion requires the `delete_repo` OAuth scope.
