@@ -516,7 +516,7 @@ func (m Model) handleActionKey(message tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		case "esc":
 			m.actionStage = actionNone
 		case "enter":
-			if definition.Destructive {
+			if actionNeedsConfirmation(definition, m.currentActionRequest(definition)) {
 				m.actionStage = actionConfirm
 				return m, nil
 			}

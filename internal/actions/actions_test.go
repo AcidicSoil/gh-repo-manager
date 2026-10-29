@@ -55,8 +55,8 @@ func TestActionParametersAreValidated(t *testing.T) {
 
 func TestDefinitionsExposeParametersAndDestructiveClassification(t *testing.T) {
 	defs := Definitions()
-	if len(defs) != 13 {
-		t.Fatalf("Definitions() len = %d, want 13", len(defs))
+	if len(defs) != 14 {
+		t.Fatalf("Definitions() len = %d, want 14", len(defs))
 	}
 	deleteDef, ok := DefinitionFor(Delete)
 	if !ok || !deleteDef.Destructive {

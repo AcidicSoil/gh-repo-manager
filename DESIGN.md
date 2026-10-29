@@ -33,7 +33,8 @@ Light/dark pairs: accent `#5B3FD6` / `#8B7CFF`, foreground `#20242C` /
 `#F2C14E`, danger `#B4233D` / `#FF7185`, focused-row background
 `#E8E3FF` / `#2B2548`, focused-row foreground `#241B55` /
 `#F7F5FF`. `NO_COLOR` or `TERM=dumb` removes color. The terminal handles
-ANSI downsampling. These are Go palette values, not reusable CSS tokens.
+ANSI downsampling. Source role values: accent-light #5B3FD6; accent-dark #8B7CFF.
+These are Go palette values, not reusable CSS tokens.
 
 ## Typography
 
@@ -73,6 +74,8 @@ Detail pane: selected repository metadata in available width.
 Action palette: action name, description, selection count, and parameter choice.
 Review: show requested value and selected repositories before execution.
 Destructive confirmation: separate explicit `y` approval with danger treatment.
+GitHub Actions: status reads directly after review, while enable/disable always
+require a separate confirmation using the same modal and action runner.
 Batch results: queued, running, success, failure, and scrollable per-repository rows.
 Help: built-in keyboard reference. Component behavior is implemented in
 `internal/app/model.go`, `action_view.go`, and `help_view.go`.

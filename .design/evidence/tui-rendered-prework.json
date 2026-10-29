@@ -1,0 +1,22 @@
+{
+  "captureMethod": "Go Bubble Tea Model.View render assertions executed via go test -json ./internal/app",
+  "checks": {
+    "TestActionPaletteRequiresSelectionAndPreservesBrowserState": {
+      "result": "pass",
+      "assertsRenderedView": true
+    },
+    "TestActionPaletteScrollsInsideShortTerminal": {
+      "result": "pass",
+      "assertsRenderedView": true
+    },
+    "TestActionReviewKeepsCommandAndControlsInShortTerminal": {
+      "result": "pass",
+      "assertsRenderedView": true
+    },
+    "TestDestructiveActionRequiresSecondConfirmationBeforeRunner": {
+      "result": "pass",
+      "assertsRenderedView": true
+    }
+  },
+  "exitCode": 0
+}

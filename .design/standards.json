@@ -12,7 +12,7 @@
         "DESIGN.md",
         "go.mod"
       ],
-      "fingerprint": "d7c54d2263af593ee756145f9ff36739fb72ceeca55713680e1ff46bd5d7314e"
+      "fingerprint": "5a2c5273f048cb575c04fe99fa7f65f3979adad5730a50cd06465d26858a34a4"
     }
   },
   "catalog": {
@@ -575,13 +575,13 @@
     "expected": "required",
     "path": "DESIGN.md",
     "present": true,
-    "digest": "67f7a4f3a3b9031e6ef36c843e71886d4c4392d62ce60ba1161c88f80a0d3929"
+    "digest": "4e33518b04643997ba533b9b9260dbb832bb6dd5e71c134007688a0e57ce7bef"
   },
   "assessments": {
-    "orchestkit:src/skills/api-design/SKILL.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/accessibility/SKILL.md": {
+      "domain": "frontend",
       "kind": "skill",
-      "sourceDigest": "c04a170d59cfa09f8c280b690476a02544b0092968f78d962dd883a2712b4080",
+      "sourceDigest": "5faa2975ec134740318da4f6ff15ed246c2915a0e4b533995320b0dd17e5c3bd",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -591,10 +591,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/api-design/rules/errors-agent-facing.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/accessibility/rules/a11y-antipatterns-static.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "bea5b3f8f1a8471e07cc59b265e526fbbb65ff65ec26ab9c842eab368c5b120f",
+      "sourceDigest": "d34127ed9e1d122c0c0770448b219b9dc8029006c37c20e01e84df14853ba0cc",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -604,10 +604,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/api-design/rules/framework-openapi.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/accessibility/rules/aria-components.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "17c770ef2dd178d9ffd516b6348a125be8d1a6be58e4cf421f3e6139d63dd2a3",
+      "sourceDigest": "8fcda5add4cda17224da0bb12ef45e289a4a85b0453df6e713a52264adbb481f",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -617,10 +617,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/api-design/rules/framework-resource-modeling.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/accessibility/rules/aria-forms.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "759ca8ffaeda257c4f688d69293b85f3da6381ac59f65ff4245be774fda9dace",
+      "sourceDigest": "49c0910fb40bb50943fd8e855556069b1f8b200fc421dc95460e28b2fd564c19",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -630,10 +630,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/api-design/rules/framework-rest-conventions.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/accessibility/rules/focus-keyboard-nav.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "0fb10740febaeb188145ec5cbf502c02e443ab25e9f8f72d110aa9dd35dc4bca",
+      "sourceDigest": "462f4367f1e3f1054da6e57e26887ad237f149946cffabb54bd790722e496926",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -643,10 +643,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/api-design/rules/graphql-schema.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/accessibility/rules/pour-exit-criteria.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "41e2f5084ecff2b1431b111290ccf2ec34c032b43783c8505c39f2f5fc9192a8",
+      "sourceDigest": "b427b5f64ea9509f1384c0a656af3290d1949a015615801ec147e1817785ce14",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -656,10 +656,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/api-design/rules/graphql-strawberry.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/accessibility/rules/wcag-color-contrast.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "d885d9131441dca3d1c71b070c836f84c28348f3532755f5308b6a5056ca498e",
+      "sourceDigest": "35ba7e8d59d79fb7485eed85ef42112b4138fdc2ec74a97feffb149a7531aff5",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -669,10 +669,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/api-design/rules/grpc-service.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/accessibility/rules/wcag-native-html-first.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "457dd8116e34cab0c4ce4294dee83430456d347897c256e79b0a8541b5ee7be3",
+      "sourceDigest": "1b9481a424ad4f8274bd6abb770f81ac2188ced505d3985fb0e3b3bb2f710271",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -682,10 +682,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/api-design/rules/grpc-streaming.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/accessibility/rules/wcag-semantic-html.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "72e2a88f04d8bb2f68315583ee78662272225da6d0e795dd954e1f2d4bc14369",
+      "sourceDigest": "7a9eaf1bd007dab07670c69f74634fd5fddce981edb53bb61a3cc79611c8ab3c",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -695,10 +695,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/api-design/rules/messaging-integrations.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/accessibility/rules/wcag-testing.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "546a28d326166efc847461b5eb362d11b88cf2e2b477447a1baa1ff06cb3fdb8",
+      "sourceDigest": "b3572d40141ca053a8bad2364f99ef86b40afb1b28a17ce52fd77816d6e0769e",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -708,10 +708,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/api-design/rules/payload-cms.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/accessibility/rules/wcag-user-preferences.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "bd8fd012101646251ff02586eade0a05dfa0b8ed6788653129f8af9c6052a6d0",
+      "sourceDigest": "cdceecd1847306f93bf99a06668e38221d4718940d300ed4d0d516a81978f428",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -721,62 +721,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/api-design/rules/streaming-sse.md": {
-      "domain": "backend",
-      "kind": "rule",
-      "sourceDigest": "619458cf4e8fd798e3273cf605e1fd85884db385b4e3358e07c1a1479670094d",
-      "applicability": "review-required",
-      "compliance": "unevaluated",
-      "reason": "",
-      "evidence": [],
-      "evidenceDigests": {},
-      "stackFingerprint": "",
-      "reviewedSourceDigest": "",
-      "candidate": "likely-relevant"
-    },
-    "orchestkit:src/skills/api-design/rules/streaming-websocket.md": {
-      "domain": "backend",
-      "kind": "rule",
-      "sourceDigest": "2ca380235dd36cfc50bf14d60219dc2dc98e6784dfded0d9a6db0724a7bb4f0d",
-      "applicability": "review-required",
-      "compliance": "unevaluated",
-      "reason": "",
-      "evidence": [],
-      "evidenceDigests": {},
-      "stackFingerprint": "",
-      "reviewedSourceDigest": "",
-      "candidate": "likely-relevant"
-    },
-    "orchestkit:src/skills/api-design/rules/versioning-header.md": {
-      "domain": "backend",
-      "kind": "rule",
-      "sourceDigest": "8e3f8ff65f96cefda3f2b4ff8b726637aed4621377134534826d9c22d77fe360",
-      "applicability": "review-required",
-      "compliance": "unevaluated",
-      "reason": "",
-      "evidence": [],
-      "evidenceDigests": {},
-      "stackFingerprint": "",
-      "reviewedSourceDigest": "",
-      "candidate": "likely-relevant"
-    },
-    "orchestkit:src/skills/api-design/rules/versioning-url-path.md": {
-      "domain": "backend",
-      "kind": "rule",
-      "sourceDigest": "6ab629916ea34d1bddf001f918304573efeb94ec95d22119ce4a74c7419115e3",
-      "applicability": "review-required",
-      "compliance": "unevaluated",
-      "reason": "",
-      "evidence": [],
-      "evidenceDigests": {},
-      "stackFingerprint": "",
-      "reviewedSourceDigest": "",
-      "candidate": "likely-relevant"
-    },
-    "orchestkit:src/skills/python-backend/SKILL.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/design-system-tokens/SKILL.md": {
+      "domain": "frontend",
       "kind": "skill",
-      "sourceDigest": "04fbcbed95781dcf331412f7a93ded2057e6cb49a11aa34ad5758bc9393b9e91",
+      "sourceDigest": "cb5425acb681ae335316e1a291b6420b0116d72371a30e53935cd424916a89e5",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -786,10 +734,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/python-backend/rules/asyncio-cancellation.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-contrast-enforcement.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "0e2795586c204b97cae286b1f09217037fc865078419122a2be34383b844d32a",
+      "sourceDigest": "24f75facfbaba59c71ebe90cd63fc8a5fa728fb0a9167b15a0229cd1fada0b29",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -799,10 +747,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/python-backend/rules/asyncio-structured.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-oklch-color.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "013c74c146054a8d1836aa433db5f4c9d98ead523b45432652de740f47214949",
+      "sourceDigest": "c4aee4980ab0972f2208cc03a0c69396db9430ab2bd20c96d0c4e2cdd312942b",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -812,10 +760,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/python-backend/rules/asyncio-taskgroup.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-spacing-depth.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "65917902e8f47032fdf2f4ab41dc3e8c3dd32518b47edfaa952f4c8eb9d22a30",
+      "sourceDigest": "85d4aa553593cd839e64476849460ab4a8994ead8d4ee1ed26c3f3de2468860a",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -825,10 +773,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/python-backend/rules/fastapi-background.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-style-dictionary.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "45e2b533056ac166ae0d07758db5aa49187cbcaefca14d20283220f5235e0b77",
+      "sourceDigest": "caa5e9f70472aabbd325ddfd64b21c3e685004a212d16a31f656a28a76a88f3e",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -838,10 +786,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/python-backend/rules/fastapi-dependencies.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-theming-darkmode.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "646fa277d1879b892036926699e479c20674cb936b58cb1bf6c1da7640962345",
+      "sourceDigest": "6b1ef378fdd334d7be814e4493cbccc6162acd76427e17b2f3013b6c9e3523f6",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -851,10 +799,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/python-backend/rules/fastapi-middleware.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-three-tier.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "1262e37b24381eef8622f541ccc01e67096f0f63e2a8b540d7b9f81fc146fc6c",
+      "sourceDigest": "c324e104f0302c58fdf092abd48e89e24d110fc0cf8dc8d2ab2e565cba06a477",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -864,10 +812,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/python-backend/rules/pooling-database.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-versioning.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "6aeae6b2a2a867953eec66c17f3209fbefe592296267d0543c695e4a54d99a08",
+      "sourceDigest": "b5c50728753bc3da7d92218ed5d3c344e7aa9259ef225eb1ed43cedc68f4ce90",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -877,62 +825,10 @@
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
     },
-    "orchestkit:src/skills/python-backend/rules/pooling-http.md": {
-      "domain": "backend",
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-w3c-format.md": {
+      "domain": "frontend",
       "kind": "rule",
-      "sourceDigest": "4232fc509662a83162ae8de9c0242b79152835030ee99505783acbe65f3d49ac",
-      "applicability": "review-required",
-      "compliance": "unevaluated",
-      "reason": "",
-      "evidence": [],
-      "evidenceDigests": {},
-      "stackFingerprint": "",
-      "reviewedSourceDigest": "",
-      "candidate": "likely-relevant"
-    },
-    "orchestkit:src/skills/python-backend/rules/pooling-tuning.md": {
-      "domain": "backend",
-      "kind": "rule",
-      "sourceDigest": "b40034304e63cf3ad1589338d169687e77046a37dbd15a56744faefec758858a",
-      "applicability": "review-required",
-      "compliance": "unevaluated",
-      "reason": "",
-      "evidence": [],
-      "evidenceDigests": {},
-      "stackFingerprint": "",
-      "reviewedSourceDigest": "",
-      "candidate": "likely-relevant"
-    },
-    "orchestkit:src/skills/python-backend/rules/sqlalchemy-migrations.md": {
-      "domain": "backend",
-      "kind": "rule",
-      "sourceDigest": "957490dade5103cb91aa8a8110691aca96768518da6a8ada2552d3aa8dbfd155",
-      "applicability": "review-required",
-      "compliance": "unevaluated",
-      "reason": "",
-      "evidence": [],
-      "evidenceDigests": {},
-      "stackFingerprint": "",
-      "reviewedSourceDigest": "",
-      "candidate": "likely-relevant"
-    },
-    "orchestkit:src/skills/python-backend/rules/sqlalchemy-relationships.md": {
-      "domain": "backend",
-      "kind": "rule",
-      "sourceDigest": "3fb91b9c9a9f729a01cba03b78ec126aea41494db6a4a763c8b754e416e05f83",
-      "applicability": "review-required",
-      "compliance": "unevaluated",
-      "reason": "",
-      "evidence": [],
-      "evidenceDigests": {},
-      "stackFingerprint": "",
-      "reviewedSourceDigest": "",
-      "candidate": "likely-relevant"
-    },
-    "orchestkit:src/skills/python-backend/rules/sqlalchemy-sessions.md": {
-      "domain": "backend",
-      "kind": "rule",
-      "sourceDigest": "b4c39c3f363069e28a2735be3a0cffd22572fe3293218d0c15384985b16ce301",
+      "sourceDigest": "e1719e26fb8822e73d80c97225d41e2ecf278daa18a816d13304937f82b6ae15",
       "applicability": "review-required",
       "compliance": "unevaluated",
       "reason": "",
@@ -1058,56 +954,102 @@
       "stackFingerprint": "",
       "reviewedSourceDigest": "",
       "candidate": "likely-relevant"
+    },
+    "policy:design-document": {
+      "domain": "frontend",
+      "kind": "policy",
+      "sourceDigest": "22e283045fda35d6852648c89afa4e44c8d75b246c8d26816f1c810899619981",
+      "applicability": "applicable",
+      "compliance": "compliant",
+      "reason": "Source-backed TUI palette is unchanged. User replied 'approved' to TUI integration and design approval.",
+      "evidence": [
+        "DESIGN.md",
+        "internal/app/theme.go",
+        ".design/evidence/tui-rendered-prework.json"
+      ],
+      "evidenceDigests": {
+        "DESIGN.md": "4e33518b04643997ba533b9b9260dbb832bb6dd5e71c134007688a0e57ce7bef",
+        "internal/app/theme.go": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        ".design/evidence/tui-rendered-prework.json": "e1d4010df7bf378672192d9e38fffa585d84e749b3ae0a3c881a4d05a0f98a97"
+      },
+      "stackFingerprint": "5a2c5273f048cb575c04fe99fa7f65f3979adad5730a50cd06465d26858a34a4",
+      "reviewedSourceDigest": "22e283045fda35d6852648c89afa4e44c8d75b246c8d26816f1c810899619981",
+      "candidate": "candidate",
+      "decisionRef": "approved",
+      "designReview": {
+        "status": "approved",
+        "decisionRef": "approved",
+        "renderedEvidence": ".design/evidence/tui-rendered-prework.json",
+        "claims": [
+          {
+            "token": "ansi.accent-light",
+            "value": "#5B3FD6",
+            "source": "internal/app/theme.go",
+            "sourceExcerpt": "lipgloss.Color(\"#5B3FD6\")"
+          }
+        ]
+      }
+    },
+    "policy:real-time-synchronization": {
+      "domain": "frontend",
+      "kind": "policy",
+      "sourceDigest": "70fe692ce286f682dda5c385fc83ec6a2f9f4b03c6387bd2727457389f2cca2b",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "candidate"
     }
   },
   "findings": [],
   "proposals": [],
-  "updatedAt": "2026-10-29T18:41:39+00:00",
+  "updatedAt": "2026-10-29T18:57:29+00:00",
   "featureMap": {
     "schemaVersion": "ppm-feature-work-map/v1",
-    "objective": "Add GitHub Actions permissions enable disable status CLI with bulk repositories",
+    "objective": "GitHub Actions permission controls in TUI",
     "mode": "targeted",
     "features": [
-      "backend-api",
-      "testing-integration"
+      "design-document",
+      "testing-integration",
+      "tui-state"
     ],
     "dependencies": [],
     "paths": [
-      "internal/command/actions_cli.go",
-      "internal/command/actions_cli_test.go",
-      "cmd/gh-repo-manager/main.go"
+      "internal/actions/actions.go",
+      "internal/actions/permissions_test.go",
+      "internal/app/model.go",
+      "internal/app/action_view.go",
+      "internal/app/actions_permissions_test.go",
+      "internal/app/actions_permissions_batch_test.go",
+      "DESIGN.md"
     ],
     "questions": [],
     "featureRules": {
-      "backend-api": [
-        "orchestkit:src/skills/api-design/SKILL.md",
-        "orchestkit:src/skills/api-design/rules/errors-agent-facing.md",
-        "orchestkit:src/skills/api-design/rules/framework-openapi.md",
-        "orchestkit:src/skills/api-design/rules/framework-resource-modeling.md",
-        "orchestkit:src/skills/api-design/rules/framework-rest-conventions.md",
-        "orchestkit:src/skills/api-design/rules/graphql-schema.md",
-        "orchestkit:src/skills/api-design/rules/graphql-strawberry.md",
-        "orchestkit:src/skills/api-design/rules/grpc-service.md",
-        "orchestkit:src/skills/api-design/rules/grpc-streaming.md",
-        "orchestkit:src/skills/api-design/rules/messaging-integrations.md",
-        "orchestkit:src/skills/api-design/rules/payload-cms.md",
-        "orchestkit:src/skills/api-design/rules/streaming-sse.md",
-        "orchestkit:src/skills/api-design/rules/streaming-websocket.md",
-        "orchestkit:src/skills/api-design/rules/versioning-header.md",
-        "orchestkit:src/skills/api-design/rules/versioning-url-path.md",
-        "orchestkit:src/skills/python-backend/SKILL.md",
-        "orchestkit:src/skills/python-backend/rules/asyncio-cancellation.md",
-        "orchestkit:src/skills/python-backend/rules/asyncio-structured.md",
-        "orchestkit:src/skills/python-backend/rules/asyncio-taskgroup.md",
-        "orchestkit:src/skills/python-backend/rules/fastapi-background.md",
-        "orchestkit:src/skills/python-backend/rules/fastapi-dependencies.md",
-        "orchestkit:src/skills/python-backend/rules/fastapi-middleware.md",
-        "orchestkit:src/skills/python-backend/rules/pooling-database.md",
-        "orchestkit:src/skills/python-backend/rules/pooling-http.md",
-        "orchestkit:src/skills/python-backend/rules/pooling-tuning.md",
-        "orchestkit:src/skills/python-backend/rules/sqlalchemy-migrations.md",
-        "orchestkit:src/skills/python-backend/rules/sqlalchemy-relationships.md",
-        "orchestkit:src/skills/python-backend/rules/sqlalchemy-sessions.md"
+      "design-document": [
+        "orchestkit:src/skills/accessibility/SKILL.md",
+        "orchestkit:src/skills/accessibility/rules/a11y-antipatterns-static.md",
+        "orchestkit:src/skills/accessibility/rules/aria-components.md",
+        "orchestkit:src/skills/accessibility/rules/aria-forms.md",
+        "orchestkit:src/skills/accessibility/rules/focus-keyboard-nav.md",
+        "orchestkit:src/skills/accessibility/rules/pour-exit-criteria.md",
+        "orchestkit:src/skills/accessibility/rules/wcag-color-contrast.md",
+        "orchestkit:src/skills/accessibility/rules/wcag-native-html-first.md",
+        "orchestkit:src/skills/accessibility/rules/wcag-semantic-html.md",
+        "orchestkit:src/skills/accessibility/rules/wcag-testing.md",
+        "orchestkit:src/skills/accessibility/rules/wcag-user-preferences.md",
+        "orchestkit:src/skills/design-system-tokens/SKILL.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-contrast-enforcement.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-oklch-color.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-spacing-depth.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-style-dictionary.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-theming-darkmode.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-three-tier.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-versioning.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-w3c-format.md",
+        "policy:design-document"
       ],
       "testing-integration": [
         "orchestkit:src/skills/testing-integration/SKILL.md",
@@ -1119,37 +1061,41 @@
         "orchestkit:src/skills/testing-integration/rules/verification-contract.md",
         "orchestkit:src/skills/testing-integration/rules/verification-stateful.md",
         "orchestkit:src/skills/testing-integration/rules/verification-techniques.md"
+      ],
+      "tui-state": [
+        "orchestkit:src/skills/testing-integration/SKILL.md",
+        "orchestkit:src/skills/testing-integration/rules/emulate-stateful-testing.md",
+        "orchestkit:src/skills/testing-integration/rules/integration-api.md",
+        "orchestkit:src/skills/testing-integration/rules/integration-component.md",
+        "orchestkit:src/skills/testing-integration/rules/integration-database.md",
+        "orchestkit:src/skills/testing-integration/rules/validation-zod-schema.md",
+        "orchestkit:src/skills/testing-integration/rules/verification-contract.md",
+        "orchestkit:src/skills/testing-integration/rules/verification-stateful.md",
+        "orchestkit:src/skills/testing-integration/rules/verification-techniques.md",
+        "policy:real-time-synchronization"
       ]
     },
     "ruleIds": [
-      "orchestkit:src/skills/api-design/SKILL.md",
-      "orchestkit:src/skills/api-design/rules/errors-agent-facing.md",
-      "orchestkit:src/skills/api-design/rules/framework-openapi.md",
-      "orchestkit:src/skills/api-design/rules/framework-resource-modeling.md",
-      "orchestkit:src/skills/api-design/rules/framework-rest-conventions.md",
-      "orchestkit:src/skills/api-design/rules/graphql-schema.md",
-      "orchestkit:src/skills/api-design/rules/graphql-strawberry.md",
-      "orchestkit:src/skills/api-design/rules/grpc-service.md",
-      "orchestkit:src/skills/api-design/rules/grpc-streaming.md",
-      "orchestkit:src/skills/api-design/rules/messaging-integrations.md",
-      "orchestkit:src/skills/api-design/rules/payload-cms.md",
-      "orchestkit:src/skills/api-design/rules/streaming-sse.md",
-      "orchestkit:src/skills/api-design/rules/streaming-websocket.md",
-      "orchestkit:src/skills/api-design/rules/versioning-header.md",
-      "orchestkit:src/skills/api-design/rules/versioning-url-path.md",
-      "orchestkit:src/skills/python-backend/SKILL.md",
-      "orchestkit:src/skills/python-backend/rules/asyncio-cancellation.md",
-      "orchestkit:src/skills/python-backend/rules/asyncio-structured.md",
-      "orchestkit:src/skills/python-backend/rules/asyncio-taskgroup.md",
-      "orchestkit:src/skills/python-backend/rules/fastapi-background.md",
-      "orchestkit:src/skills/python-backend/rules/fastapi-dependencies.md",
-      "orchestkit:src/skills/python-backend/rules/fastapi-middleware.md",
-      "orchestkit:src/skills/python-backend/rules/pooling-database.md",
-      "orchestkit:src/skills/python-backend/rules/pooling-http.md",
-      "orchestkit:src/skills/python-backend/rules/pooling-tuning.md",
-      "orchestkit:src/skills/python-backend/rules/sqlalchemy-migrations.md",
-      "orchestkit:src/skills/python-backend/rules/sqlalchemy-relationships.md",
-      "orchestkit:src/skills/python-backend/rules/sqlalchemy-sessions.md",
+      "orchestkit:src/skills/accessibility/SKILL.md",
+      "orchestkit:src/skills/accessibility/rules/a11y-antipatterns-static.md",
+      "orchestkit:src/skills/accessibility/rules/aria-components.md",
+      "orchestkit:src/skills/accessibility/rules/aria-forms.md",
+      "orchestkit:src/skills/accessibility/rules/focus-keyboard-nav.md",
+      "orchestkit:src/skills/accessibility/rules/pour-exit-criteria.md",
+      "orchestkit:src/skills/accessibility/rules/wcag-color-contrast.md",
+      "orchestkit:src/skills/accessibility/rules/wcag-native-html-first.md",
+      "orchestkit:src/skills/accessibility/rules/wcag-semantic-html.md",
+      "orchestkit:src/skills/accessibility/rules/wcag-testing.md",
+      "orchestkit:src/skills/accessibility/rules/wcag-user-preferences.md",
+      "orchestkit:src/skills/design-system-tokens/SKILL.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-contrast-enforcement.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-oklch-color.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-spacing-depth.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-style-dictionary.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-theming-darkmode.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-three-tier.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-versioning.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-w3c-format.md",
       "orchestkit:src/skills/testing-integration/SKILL.md",
       "orchestkit:src/skills/testing-integration/rules/emulate-stateful-testing.md",
       "orchestkit:src/skills/testing-integration/rules/integration-api.md",
@@ -1158,194 +1104,166 @@
       "orchestkit:src/skills/testing-integration/rules/validation-zod-schema.md",
       "orchestkit:src/skills/testing-integration/rules/verification-contract.md",
       "orchestkit:src/skills/testing-integration/rules/verification-stateful.md",
-      "orchestkit:src/skills/testing-integration/rules/verification-techniques.md"
+      "orchestkit:src/skills/testing-integration/rules/verification-techniques.md",
+      "policy:design-document",
+      "policy:real-time-synchronization"
     ],
-    "ruleDigest": "507031ff57a4071fa88f52ac1c2b117accd6812e815603b023e40b3ccfc69f4a",
+    "ruleDigest": "85e23e56e882e10a331c4dd1a6fffef67be34f2cdfec6eea1909c02e3c343c06",
     "taskEvidence": {
-      "orchestkit:src/skills/api-design/SKILL.md": {
-        "path": "internal/command/actions_cli.go",
-        "sha256": "14c07d46eedd6e395876c01ded46aae411a3379e1a0fdcc2080b00a1c72171d4",
-        "note": "GitHub Actions permissions REST adapter and per-repository error reporting"
+      "orchestkit:src/skills/accessibility/SKILL.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
-      "orchestkit:src/skills/api-design/rules/errors-agent-facing.md": {
-        "path": "internal/command/actions_cli.go",
-        "sha256": "14c07d46eedd6e395876c01ded46aae411a3379e1a0fdcc2080b00a1c72171d4",
-        "note": "GitHub Actions permissions REST adapter and per-repository error reporting"
+      "orchestkit:src/skills/accessibility/rules/a11y-antipatterns-static.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
-      "orchestkit:src/skills/api-design/rules/framework-openapi.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/accessibility/rules/aria-components.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
-      "orchestkit:src/skills/api-design/rules/framework-resource-modeling.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/accessibility/rules/aria-forms.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
-      "orchestkit:src/skills/api-design/rules/framework-rest-conventions.md": {
-        "path": "internal/command/actions_cli.go",
-        "sha256": "14c07d46eedd6e395876c01ded46aae411a3379e1a0fdcc2080b00a1c72171d4",
-        "note": "GitHub Actions permissions REST adapter and per-repository error reporting"
+      "orchestkit:src/skills/accessibility/rules/focus-keyboard-nav.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
-      "orchestkit:src/skills/api-design/rules/graphql-schema.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/accessibility/rules/pour-exit-criteria.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
-      "orchestkit:src/skills/api-design/rules/graphql-strawberry.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/accessibility/rules/wcag-color-contrast.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
-      "orchestkit:src/skills/api-design/rules/grpc-service.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/accessibility/rules/wcag-native-html-first.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
-      "orchestkit:src/skills/api-design/rules/grpc-streaming.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/accessibility/rules/wcag-semantic-html.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
-      "orchestkit:src/skills/api-design/rules/messaging-integrations.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/accessibility/rules/wcag-testing.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
-      "orchestkit:src/skills/api-design/rules/payload-cms.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/accessibility/rules/wcag-user-preferences.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
-      "orchestkit:src/skills/api-design/rules/streaming-sse.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/design-system-tokens/SKILL.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
       },
-      "orchestkit:src/skills/api-design/rules/streaming-websocket.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-contrast-enforcement.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
       },
-      "orchestkit:src/skills/api-design/rules/versioning-header.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-oklch-color.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
       },
-      "orchestkit:src/skills/api-design/rules/versioning-url-path.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-spacing-depth.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
       },
-      "orchestkit:src/skills/python-backend/SKILL.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-style-dictionary.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
       },
-      "orchestkit:src/skills/python-backend/rules/asyncio-cancellation.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-theming-darkmode.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
       },
-      "orchestkit:src/skills/python-backend/rules/asyncio-structured.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-three-tier.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
       },
-      "orchestkit:src/skills/python-backend/rules/asyncio-taskgroup.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-versioning.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
       },
-      "orchestkit:src/skills/python-backend/rules/fastapi-background.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
-      },
-      "orchestkit:src/skills/python-backend/rules/fastapi-dependencies.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
-      },
-      "orchestkit:src/skills/python-backend/rules/fastapi-middleware.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
-      },
-      "orchestkit:src/skills/python-backend/rules/pooling-database.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
-      },
-      "orchestkit:src/skills/python-backend/rules/pooling-http.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
-      },
-      "orchestkit:src/skills/python-backend/rules/pooling-tuning.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
-      },
-      "orchestkit:src/skills/python-backend/rules/sqlalchemy-migrations.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
-      },
-      "orchestkit:src/skills/python-backend/rules/sqlalchemy-relationships.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
-      },
-      "orchestkit:src/skills/python-backend/rules/sqlalchemy-sessions.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-w3c-format.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
       },
       "orchestkit:src/skills/testing-integration/SKILL.md": {
-        "path": "internal/command/actions_cli_test.go",
-        "sha256": "b7d663fb6cf704f492247edc0680217ec34b21074a24d3646a45337c7fc1badf",
-        "note": "Boundary tests use injected gh runner: status, dry-run, confirmations, batch errors"
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
       "orchestkit:src/skills/testing-integration/rules/emulate-stateful-testing.md": {
-        "path": "internal/command/actions_cli_test.go",
-        "sha256": "b7d663fb6cf704f492247edc0680217ec34b21074a24d3646a45337c7fc1badf",
-        "note": "Boundary tests use injected gh runner: status, dry-run, confirmations, batch errors"
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
       "orchestkit:src/skills/testing-integration/rules/integration-api.md": {
-        "path": "internal/command/actions_cli_test.go",
-        "sha256": "b7d663fb6cf704f492247edc0680217ec34b21074a24d3646a45337c7fc1badf",
-        "note": "Boundary tests use injected gh runner: status, dry-run, confirmations, batch errors"
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
       "orchestkit:src/skills/testing-integration/rules/integration-component.md": {
-        "path": "internal/command/actions_cli_test.go",
-        "sha256": "b7d663fb6cf704f492247edc0680217ec34b21074a24d3646a45337c7fc1badf",
-        "note": "Boundary tests use injected gh runner: status, dry-run, confirmations, batch errors"
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
       "orchestkit:src/skills/testing-integration/rules/integration-database.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
       "orchestkit:src/skills/testing-integration/rules/validation-zod-schema.md": {
-        "path": "go.mod",
-        "sha256": "a48ee3df211b76731a55cc5d1538d12d1970325060aac81ae40b1c44f1a1cd13",
-        "note": "Not applicable to this Go CLI REST client; no Python, GraphQL, gRPC, API server, or database"
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
       "orchestkit:src/skills/testing-integration/rules/verification-contract.md": {
-        "path": "internal/command/actions_cli_test.go",
-        "sha256": "b7d663fb6cf704f492247edc0680217ec34b21074a24d3646a45337c7fc1badf",
-        "note": "Boundary tests use injected gh runner: status, dry-run, confirmations, batch errors"
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
       "orchestkit:src/skills/testing-integration/rules/verification-stateful.md": {
-        "path": "internal/command/actions_cli_test.go",
-        "sha256": "b7d663fb6cf704f492247edc0680217ec34b21074a24d3646a45337c7fc1badf",
-        "note": "Boundary tests use injected gh runner: status, dry-run, confirmations, batch errors"
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
       },
       "orchestkit:src/skills/testing-integration/rules/verification-techniques.md": {
-        "path": "internal/command/actions_cli_test.go",
-        "sha256": "b7d663fb6cf704f492247edc0680217ec34b21074a24d3646a45337c7fc1badf",
-        "note": "Boundary tests use injected gh runner: status, dry-run, confirmations, batch errors"
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "policy:design-document": {
+        "path": "DESIGN.md",
+        "sha256": "4e33518b04643997ba533b9b9260dbb832bb6dd5e71c134007688a0e57ce7bef",
+        "note": "Approved existing palette, source attestation, and rendered prework test evidence"
+      },
+      "policy:real-time-synchronization": {
+        "path": "internal/app/model.go",
+        "sha256": "a7f5f37c20efee8dc7240aa271918dd074aa99da7b88f0764cd0b32b57e45757",
+        "note": "Sequential batch result messages update rendered per-repository status"
       }
     }
   },

@@ -118,6 +118,10 @@ func (m *Model) ensureResultVisible(index int) {
 	m.clampResultOffset()
 }
 
+func actionNeedsConfirmation(definition actions.Definition, request actions.Request) bool {
+	return definition.Destructive || (request.Kind == actions.ActionsPermissions && request.Value != "status")
+}
+
 func (m Model) actionView() string {
 	definitions := actions.Definitions()
 	if len(definitions) == 0 {
@@ -220,6 +224,8 @@ func (m Model) actionView() string {
 		}
 		if definition.Destructive {
 			lines = append(lines, "[enter] continue to destructive confirmation  [esc] cancel")
+		} else if actionNeedsConfirmation(definition, request) {
+			lines = append(lines, "[enter] continue to confirmation  [esc] cancel")
 		} else {
 			lines = append(lines, "[enter] execute  [esc] cancel")
 		}
@@ -243,6 +249,11 @@ func (m Model) actionView() string {
 				"GitHub history is then removed and the repository is recreated empty.",
 				"Press y to recreate empty. Press esc to cancel.",
 			)
+		case actions.ActionsPermissions:
+			lines = append(lines,
+				"GitHub Actions will be "+request.Value+"d for selected repositories.",
+				"Press y to confirm. Press esc to cancel.",
+			)
 		case actions.Delete:
 			lines = append(lines,
 				"This permanently deletes the selected repository from GitHub.",
@@ -254,6 +265,9 @@ func (m Model) actionView() string {
 				"This custom command may change or delete repository data.",
 				"Press y to execute. Press esc to cancel.",
 			)
+		}
+		if definition.Kind == actions.ActionsPermissions {
+			return m.modalView("Confirm GitHub Actions Change", lines)
 		}
 		return m.modalView("Confirm Destructive Action", lines)
 	case actionResults:

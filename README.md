@@ -88,7 +88,11 @@ The TUI responds to live terminal resizing. Normal layouts support `120x40`, `80
 
 ## GitHub Actions permissions
 
-Manage Actions permissions with the same GitHub CLI session used by the TUI:
+In the TUI, select repositories, press `g`, choose **GitHub Actions**, then select
+`status`, `enable`, or `disable`. Status runs directly after review; changes
+require an explicit confirmation and report individual repository outcomes.
+
+The CLI supports the same permissions using the active GitHub authentication:
 
 ```sh
 gh repo-manager actions status all
