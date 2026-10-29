@@ -31,6 +31,7 @@ The action palette currently provides:
 | Wiki | `on`, `off` | `gh repo edit OWNER/REPO --enable-wiki=BOOL` |
 | Projects | `on`, `off` | `gh repo edit OWNER/REPO --enable-projects=BOOL` |
 | Discussions | `on`, `off` | `gh repo edit OWNER/REPO --enable-discussions=BOOL` |
+| GitHub Actions | `status`, `enable`, `disable` | `gh api repos/OWNER/REPO/actions/permissions --jq .enabled` or `gh api --method PUT repos/OWNER/REPO/actions/permissions -F enabled=BOOL` |
 | Sync fork | — | `gh repo sync OWNER/REPO` |
 | Backup + delete | — | Verify a local recovery backup, then `gh repo delete OWNER/REPO --yes` |
 | Recreate empty | — | Verify a backup, delete, then recreate the repository without Git history |
@@ -40,6 +41,20 @@ The action palette currently provides:
 `BOOL` is `true` for `on` and `false` for `off`.
 
 The action palette describes the focused operation and marks destructive operations with `[!]`. Focus uses a full-row highlight, destructive labels and confirmations use the danger treatment, and batch results distinguish running, success, and failure states. These colors are supplemental; the same markers and status words remain present with `NO_COLOR`. The review screen names the target repositories. Single-command actions preview the generated `gh` command; lifecycle actions describe the managed workflow instead. Backup + delete, Recreate empty, raw Delete, and custom operations require a second destructive confirmation before execution. Recreate empty accepts exactly one selected repository in the TUI.
+
+## GitHub Actions permissions
+
+Use `gh repo-manager actions enable|disable|status <repo...|all>` to manage GitHub
+Actions independently of Issues, Wiki, and Discussions. The command accepts
+`--owner`, `--dry-run`, and `--yes`. It displays the affected targets and prompts
+for confirmation before mutations (unless `--yes` is supplied), preserves
+per-repository success/error output, and exits nonzero after any failure.
+
+The TUI also provides **GitHub Actions** in the existing bulk-action palette.
+Choose `status` to read each repository permission; choose `enable` or `disable`
+to preview each request and explicitly confirm before applying it. Results show
+per-repository Enabled/Disabled status or the permission error. Existing action
+shortcuts are unchanged.
 
 ## Authentication requirements
 

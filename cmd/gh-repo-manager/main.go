@@ -11,9 +11,13 @@ import (
 	"github.com/AcidicSoil/gh-repo-manager/internal/command"
 	"github.com/AcidicSoil/gh-repo-manager/internal/github"
 	"github.com/AcidicSoil/gh-repo-manager/internal/lifecycle"
+	gh "github.com/cli/go-gh/v2"
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "actions" {
+		os.Exit(command.RunActions(context.Background(), os.Args[2:], os.Stdin, os.Stdout, os.Stderr, gh.ExecContext))
+	}
 	manager, err := lifecycle.NewDefaultManager()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

@@ -108,6 +108,11 @@ func writeHelp(out io.Writer) {
 
 Run without arguments to open the TUI.
 
+GitHub Actions permissions:
+  actions enable REPO...|all [--owner OWNER] [--dry-run] [--yes]
+  actions disable REPO...|all [--owner OWNER] [--dry-run] [--yes]
+  actions status REPO...|all [--owner OWNER]
+
 Recovery commands:
   backup OWNER/REPO                    Create and verify a local recovery backup
   backups                              List local recovery backups

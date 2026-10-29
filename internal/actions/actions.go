@@ -13,19 +13,20 @@ import (
 type Kind string
 
 const (
-	Backup        Kind = "backup"
-	Archive       Kind = "archive"
-	Unarchive     Kind = "unarchive"
-	Visibility    Kind = "visibility"
-	Issues        Kind = "issues"
-	Wiki          Kind = "wiki"
-	Projects      Kind = "projects"
-	Discussions   Kind = "discussions"
-	SyncFork      Kind = "sync-fork"
-	BackupDelete  Kind = "backup-delete"
-	RecreateEmpty Kind = "recreate-empty"
-	Delete        Kind = "delete"
-	Custom        Kind = "custom"
+	Backup             Kind = "backup"
+	Archive            Kind = "archive"
+	Unarchive          Kind = "unarchive"
+	Visibility         Kind = "visibility"
+	Issues             Kind = "issues"
+	Wiki               Kind = "wiki"
+	Projects           Kind = "projects"
+	Discussions        Kind = "discussions"
+	ActionsPermissions Kind = "actions-permissions"
+	SyncFork           Kind = "sync-fork"
+	BackupDelete       Kind = "backup-delete"
+	RecreateEmpty      Kind = "recreate-empty"
+	Delete             Kind = "delete"
+	Custom             Kind = "custom"
 )
 
 type Definition struct {
@@ -48,6 +49,7 @@ type Result struct {
 }
 
 type RunFunc func(context.Context, string, []string) error
+type StatusFunc func(context.Context, string, []string) (string, error)
 
 type LifecycleService interface {
 	Backup(context.Context, string) (lifecycle.BackupResult, error)
@@ -57,6 +59,7 @@ type LifecycleService interface {
 
 type Executor struct {
 	run       RunFunc
+	read      StatusFunc
 	lifecycle LifecycleService
 }
 
@@ -69,6 +72,7 @@ var definitions = []Definition{
 	{Kind: Wiki, Label: "Wiki", Description: "Enable or disable the repository wiki.", Values: []string{"on", "off"}},
 	{Kind: Projects, Label: "Projects", Description: "Enable or disable GitHub Projects.", Values: []string{"on", "off"}},
 	{Kind: Discussions, Label: "Discussions", Description: "Enable or disable Discussions.", Values: []string{"on", "off"}},
+	{Kind: ActionsPermissions, Label: "GitHub Actions", Description: "Check, enable, or disable GitHub Actions for selected repositories.", Values: []string{"status", "enable", "disable"}},
 	{Kind: SyncFork, Label: "Sync fork", Description: "Sync this fork with its upstream."},
 	{Kind: BackupDelete, Label: "Backup + delete", Description: "Verify a recovery backup first, then permanently delete from GitHub.", Destructive: true},
 	{Kind: RecreateEmpty, Label: "Recreate empty", Description: "Verify a backup, delete the repository, then recreate it empty with the same basic settings.", Destructive: true, SingleRepository: true},
@@ -129,6 +133,15 @@ func (r Request) Args(repository string) ([]string, error) {
 		return toggleArgs(repository, "projects", r.Value)
 	case Discussions:
 		return toggleArgs(repository, "discussions", r.Value)
+	case ActionsPermissions:
+		switch r.Value {
+		case "status":
+			return []string{"api", "repos/" + repository + "/actions/permissions", "--jq", ".enabled"}, nil
+		case "enable", "disable":
+			return []string{"api", "--method", "PUT", "repos/" + repository + "/actions/permissions", "-F", "enabled=" + fmt.Sprint(r.Value == "enable")}, nil
+		default:
+			return nil, fmt.Errorf("GitHub Actions must be status, enable, or disable")
+		}
 	case SyncFork:
 		return []string{"repo", "sync", repository}, nil
 	case Delete:
@@ -157,21 +170,31 @@ func NewExecutorWithLifecycle(run RunFunc, service LifecycleService) Executor {
 	return Executor{run: run, lifecycle: service}
 }
 
+func NewExecutorWithStatus(run RunFunc, read StatusFunc) Executor {
+	return Executor{run: run, read: read}
+}
+
 func NewGHExecutor(service LifecycleService) Executor {
-	return NewExecutorWithLifecycle(func(ctx context.Context, executable string, args []string) error {
+	executeGH := func(ctx context.Context, executable string, args []string) (string, error) {
 		if executable != "gh" {
-			return fmt.Errorf("unsupported executable %q", executable)
+			return "", fmt.Errorf("unsupported executable %q", executable)
 		}
-		_, stderr, err := gh.ExecContext(ctx, args...)
+		stdout, stderr, err := gh.ExecContext(ctx, args...)
 		if err != nil {
 			detail := strings.TrimSpace(stderr.String())
 			if detail != "" {
-				return fmt.Errorf("gh failed: %s: %w", detail, err)
+				return "", fmt.Errorf("gh failed: %s: %w", detail, err)
 			}
-			return fmt.Errorf("gh failed: %w", err)
+			return "", fmt.Errorf("gh failed: %w", err)
 		}
-		return nil
+		return stdout.String(), nil
+	}
+	executor := NewExecutorWithLifecycle(func(ctx context.Context, executable string, args []string) error {
+		_, err := executeGH(ctx, executable, args)
+		return err
 	}, service)
+	executor.read = executeGH
+	return executor
 }
 
 func (e Executor) Execute(ctx context.Context, request Request, repositories []string) (Result, error) {
@@ -200,15 +223,40 @@ func (e Executor) Execute(ctx context.Context, request Request, repositories []s
 			details = append(details, "Backup: "+backup.Path)
 			continue
 		}
-		if e.run == nil {
-			return Result{}, fmt.Errorf("action runner is not configured")
-		}
 		args, err := request.Args(repository)
 		if err != nil {
 			return Result{}, err
 		}
+		if request.Kind == ActionsPermissions && request.Value == "status" {
+			if e.read == nil {
+				return Result{}, fmt.Errorf("GitHub Actions status reader is not configured")
+			}
+			value, err := e.read(ctx, "gh", args)
+			if err != nil {
+				return Result{}, fmt.Errorf("%s: %w", repository, err)
+			}
+			switch strings.TrimSpace(value) {
+			case "true":
+				details = append(details, "Enabled")
+			case "false":
+				details = append(details, "Disabled")
+			default:
+				return Result{}, fmt.Errorf("%s: unexpected GitHub Actions status %q", repository, strings.TrimSpace(value))
+			}
+			continue
+		}
+		if e.run == nil {
+			return Result{}, fmt.Errorf("action runner is not configured")
+		}
 		if err := e.run(ctx, "gh", args); err != nil {
 			return Result{}, fmt.Errorf("%s: %w", repository, err)
+		}
+		if request.Kind == ActionsPermissions {
+			if request.Value == "enable" {
+				details = append(details, "Enabled")
+			} else {
+				details = append(details, "Disabled")
+			}
 		}
 	}
 	return Result{Detail: strings.Join(details, " | ")}, nil

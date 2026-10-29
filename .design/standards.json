@@ -1,0 +1,1271 @@
+{
+  "schemaVersion": "ppm-project-standards/v1",
+  "project": {
+    "root": ".",
+    "stack": {
+      "signals": [
+        "design-doc",
+        "go",
+        "terminal-ui"
+      ],
+      "evidence": [
+        "DESIGN.md",
+        "go.mod"
+      ],
+      "fingerprint": "5a2c5273f048cb575c04fe99fa7f65f3979adad5730a50cd06465d26858a34a4"
+    }
+  },
+  "catalog": {
+    "source": "orchestkit",
+    "skills": [
+      {
+        "name": "accessibility",
+        "domain": "frontend",
+        "rules": 10
+      },
+      {
+        "name": "agent-orchestration",
+        "domain": "orchestration",
+        "rules": 4
+      },
+      {
+        "name": "ai-ui-generation",
+        "domain": "frontend",
+        "rules": 8
+      },
+      {
+        "name": "analytics",
+        "domain": "orchestration",
+        "rules": 5
+      },
+      {
+        "name": "animation-motion-design",
+        "domain": "frontend",
+        "rules": 6
+      },
+      {
+        "name": "api-design",
+        "domain": "backend",
+        "rules": 14
+      },
+      {
+        "name": "architecture-decision-record",
+        "domain": "architecture",
+        "rules": 3
+      },
+      {
+        "name": "architecture-patterns",
+        "domain": "architecture",
+        "rules": 13
+      },
+      {
+        "name": "assess",
+        "domain": "testing",
+        "rules": 2
+      },
+      {
+        "name": "async-jobs",
+        "domain": "backend",
+        "rules": 6
+      },
+      {
+        "name": "audit-activation",
+        "domain": "orchestration",
+        "rules": 2
+      },
+      {
+        "name": "audit-full",
+        "domain": "testing",
+        "rules": 2
+      },
+      {
+        "name": "auto",
+        "domain": "orchestration",
+        "rules": 0
+      },
+      {
+        "name": "bare-eval",
+        "domain": "orchestration",
+        "rules": 3
+      },
+      {
+        "name": "brainstorm",
+        "domain": "planning",
+        "rules": 4
+      },
+      {
+        "name": "browser-tools",
+        "domain": "orchestration",
+        "rules": 6
+      },
+      {
+        "name": "business-case",
+        "domain": "planning",
+        "rules": 2
+      },
+      {
+        "name": "careful",
+        "domain": "orchestration",
+        "rules": 0
+      },
+      {
+        "name": "chain-patterns",
+        "domain": "orchestration",
+        "rules": 4
+      },
+      {
+        "name": "ci-debug",
+        "domain": "platform",
+        "rules": 0
+      },
+      {
+        "name": "ci-sentinel",
+        "domain": "platform",
+        "rules": 0
+      },
+      {
+        "name": "code-review-playbook",
+        "domain": "testing",
+        "rules": 5
+      },
+      {
+        "name": "commit",
+        "domain": "delivery",
+        "rules": 9
+      },
+      {
+        "name": "competitive-analysis",
+        "domain": "planning",
+        "rules": 1
+      },
+      {
+        "name": "component-search",
+        "domain": "frontend",
+        "rules": 0
+      },
+      {
+        "name": "configure",
+        "domain": "orchestration",
+        "rules": 2
+      },
+      {
+        "name": "cover",
+        "domain": "testing",
+        "rules": 0
+      },
+      {
+        "name": "create-pr",
+        "domain": "delivery",
+        "rules": 6
+      },
+      {
+        "name": "database-patterns",
+        "domain": "backend",
+        "rules": 10
+      },
+      {
+        "name": "demo-producer",
+        "domain": "delivery",
+        "rules": 4
+      },
+      {
+        "name": "design-context-extract",
+        "domain": "frontend",
+        "rules": 0
+      },
+      {
+        "name": "design-import",
+        "domain": "frontend",
+        "rules": 0
+      },
+      {
+        "name": "design-ship",
+        "domain": "frontend",
+        "rules": 0
+      },
+      {
+        "name": "design-stylecards",
+        "domain": "frontend",
+        "rules": 0
+      },
+      {
+        "name": "design-system-tokens",
+        "domain": "frontend",
+        "rules": 8
+      },
+      {
+        "name": "design-to-code",
+        "domain": "frontend",
+        "rules": 1
+      },
+      {
+        "name": "dev",
+        "domain": "platform",
+        "rules": 4
+      },
+      {
+        "name": "devops-deployment",
+        "domain": "platform",
+        "rules": 6
+      },
+      {
+        "name": "distributed-systems",
+        "domain": "backend",
+        "rules": 11
+      },
+      {
+        "name": "doctor",
+        "domain": "orchestration",
+        "rules": 2
+      },
+      {
+        "name": "documentation-patterns",
+        "domain": "delivery",
+        "rules": 5
+      },
+      {
+        "name": "domain-driven-design",
+        "domain": "architecture",
+        "rules": 3
+      },
+      {
+        "name": "dream",
+        "domain": "orchestration",
+        "rules": 0
+      },
+      {
+        "name": "emulate-seed",
+        "domain": "testing",
+        "rules": 5
+      },
+      {
+        "name": "error-analysis",
+        "domain": "ai",
+        "rules": 0
+      },
+      {
+        "name": "errors",
+        "domain": "orchestration",
+        "rules": 2
+      },
+      {
+        "name": "expect",
+        "domain": "testing",
+        "rules": 5
+      },
+      {
+        "name": "explore",
+        "domain": "orchestration",
+        "rules": 5
+      },
+      {
+        "name": "figma-design-handoff",
+        "domain": "frontend",
+        "rules": 5
+      },
+      {
+        "name": "fix-issue",
+        "domain": "delivery",
+        "rules": 4
+      },
+      {
+        "name": "freeze",
+        "domain": "orchestration",
+        "rules": 0
+      },
+      {
+        "name": "github-operations",
+        "domain": "delivery",
+        "rules": 2
+      },
+      {
+        "name": "glyph",
+        "domain": "orchestration",
+        "rules": 4
+      },
+      {
+        "name": "golden-dataset",
+        "domain": "ai",
+        "rules": 6
+      },
+      {
+        "name": "help",
+        "domain": "orchestration",
+        "rules": 2
+      },
+      {
+        "name": "i18n-date-patterns",
+        "domain": "frontend",
+        "rules": 3
+      },
+      {
+        "name": "implement",
+        "domain": "delivery",
+        "rules": 6
+      },
+      {
+        "name": "interaction-patterns",
+        "domain": "frontend",
+        "rules": 10
+      },
+      {
+        "name": "issue-progress-tracking",
+        "domain": "delivery",
+        "rules": 2
+      },
+      {
+        "name": "json-render-catalog",
+        "domain": "frontend",
+        "rules": 3
+      },
+      {
+        "name": "langgraph",
+        "domain": "ai",
+        "rules": 41
+      },
+      {
+        "name": "llm-integration",
+        "domain": "ai",
+        "rules": 20
+      },
+      {
+        "name": "market-sizing",
+        "domain": "planning",
+        "rules": 1
+      },
+      {
+        "name": "mcp-patterns",
+        "domain": "ai",
+        "rules": 14
+      },
+      {
+        "name": "mcp-visual-output",
+        "domain": "ai",
+        "rules": 4
+      },
+      {
+        "name": "memory",
+        "domain": "orchestration",
+        "rules": 2
+      },
+      {
+        "name": "memory-fabric",
+        "domain": "orchestration",
+        "rules": 2
+      },
+      {
+        "name": "monitoring-observability",
+        "domain": "platform",
+        "rules": 5
+      },
+      {
+        "name": "multi-surface-render",
+        "domain": "frontend",
+        "rules": 5
+      },
+      {
+        "name": "multimodal-llm",
+        "domain": "ai",
+        "rules": 9
+      },
+      {
+        "name": "okr-design",
+        "domain": "planning",
+        "rules": 5
+      },
+      {
+        "name": "page-serve",
+        "domain": "platform",
+        "rules": 0
+      },
+      {
+        "name": "paired-probe",
+        "domain": "testing",
+        "rules": 0
+      },
+      {
+        "name": "performance",
+        "domain": "platform",
+        "rules": 23
+      },
+      {
+        "name": "portless",
+        "domain": "platform",
+        "rules": 0
+      },
+      {
+        "name": "prd-to-goal",
+        "domain": "planning",
+        "rules": 0
+      },
+      {
+        "name": "prioritization",
+        "domain": "planning",
+        "rules": 3
+      },
+      {
+        "name": "product-analytics",
+        "domain": "planning",
+        "rules": 3
+      },
+      {
+        "name": "product-frameworks",
+        "domain": "planning",
+        "rules": 18
+      },
+      {
+        "name": "prompt-focus",
+        "domain": "unclassified",
+        "rules": 0
+      },
+      {
+        "name": "python-backend",
+        "domain": "backend",
+        "rules": 12
+      },
+      {
+        "name": "quality-gates",
+        "domain": "testing",
+        "rules": 3
+      },
+      {
+        "name": "rag-retrieval",
+        "domain": "ai",
+        "rules": 30
+      },
+      {
+        "name": "react-server-components-framework",
+        "domain": "frontend",
+        "rules": 5
+      },
+      {
+        "name": "release-management",
+        "domain": "delivery",
+        "rules": 2
+      },
+      {
+        "name": "release-sync",
+        "domain": "delivery",
+        "rules": 0
+      },
+      {
+        "name": "remember",
+        "domain": "orchestration",
+        "rules": 3
+      },
+      {
+        "name": "responsive-patterns",
+        "domain": "frontend",
+        "rules": 10
+      },
+      {
+        "name": "review-pr",
+        "domain": "testing",
+        "rules": 3
+      },
+      {
+        "name": "scope-appropriate-architecture",
+        "domain": "architecture",
+        "rules": 3
+      },
+      {
+        "name": "security-patterns",
+        "domain": "security",
+        "rules": 6
+      },
+      {
+        "name": "setup",
+        "domain": "orchestration",
+        "rules": 5
+      },
+      {
+        "name": "storybook-mcp-integration",
+        "domain": "frontend",
+        "rules": 3
+      },
+      {
+        "name": "storybook-testing",
+        "domain": "frontend",
+        "rules": 7
+      },
+      {
+        "name": "swarm-migrate",
+        "domain": "delivery",
+        "rules": 0
+      },
+      {
+        "name": "task-dependency-patterns",
+        "domain": "orchestration",
+        "rules": 3
+      },
+      {
+        "name": "telemetry-inspect",
+        "domain": "orchestration",
+        "rules": 0
+      },
+      {
+        "name": "testing-e2e",
+        "domain": "testing",
+        "rules": 7
+      },
+      {
+        "name": "testing-integration",
+        "domain": "testing",
+        "rules": 8
+      },
+      {
+        "name": "testing-llm",
+        "domain": "testing",
+        "rules": 2
+      },
+      {
+        "name": "testing-perf",
+        "domain": "testing",
+        "rules": 6
+      },
+      {
+        "name": "testing-unit",
+        "domain": "testing",
+        "rules": 8
+      },
+      {
+        "name": "ui-components",
+        "domain": "frontend",
+        "rules": 15
+      },
+      {
+        "name": "user-research",
+        "domain": "planning",
+        "rules": 3
+      },
+      {
+        "name": "verify",
+        "domain": "testing",
+        "rules": 2
+      },
+      {
+        "name": "visualize-plan",
+        "domain": "planning",
+        "rules": 1
+      },
+      {
+        "name": "vite-advanced",
+        "domain": "frontend",
+        "rules": 4
+      },
+      {
+        "name": "web-research-workflow",
+        "domain": "planning",
+        "rules": 4
+      },
+      {
+        "name": "write-prd",
+        "domain": "planning",
+        "rules": 3
+      },
+      {
+        "name": "zustand-patterns",
+        "domain": "frontend",
+        "rules": 3
+      }
+    ],
+    "fingerprint": "0f3f41cab7acc75d7345cfb72f8aef12b01199cb8729be23a65903328b7a59ba"
+  },
+  "design": {
+    "expected": "required",
+    "path": "DESIGN.md",
+    "present": true,
+    "digest": "4e33518b04643997ba533b9b9260dbb832bb6dd5e71c134007688a0e57ce7bef"
+  },
+  "assessments": {
+    "orchestkit:src/skills/accessibility/SKILL.md": {
+      "domain": "frontend",
+      "kind": "skill",
+      "sourceDigest": "5faa2975ec134740318da4f6ff15ed246c2915a0e4b533995320b0dd17e5c3bd",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/accessibility/rules/a11y-antipatterns-static.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "d34127ed9e1d122c0c0770448b219b9dc8029006c37c20e01e84df14853ba0cc",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/accessibility/rules/aria-components.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "8fcda5add4cda17224da0bb12ef45e289a4a85b0453df6e713a52264adbb481f",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/accessibility/rules/aria-forms.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "49c0910fb40bb50943fd8e855556069b1f8b200fc421dc95460e28b2fd564c19",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/accessibility/rules/focus-keyboard-nav.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "462f4367f1e3f1054da6e57e26887ad237f149946cffabb54bd790722e496926",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/accessibility/rules/pour-exit-criteria.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "b427b5f64ea9509f1384c0a656af3290d1949a015615801ec147e1817785ce14",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/accessibility/rules/wcag-color-contrast.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "35ba7e8d59d79fb7485eed85ef42112b4138fdc2ec74a97feffb149a7531aff5",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/accessibility/rules/wcag-native-html-first.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "1b9481a424ad4f8274bd6abb770f81ac2188ced505d3985fb0e3b3bb2f710271",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/accessibility/rules/wcag-semantic-html.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "7a9eaf1bd007dab07670c69f74634fd5fddce981edb53bb61a3cc79611c8ab3c",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/accessibility/rules/wcag-testing.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "b3572d40141ca053a8bad2364f99ef86b40afb1b28a17ce52fd77816d6e0769e",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/accessibility/rules/wcag-user-preferences.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "cdceecd1847306f93bf99a06668e38221d4718940d300ed4d0d516a81978f428",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/design-system-tokens/SKILL.md": {
+      "domain": "frontend",
+      "kind": "skill",
+      "sourceDigest": "cb5425acb681ae335316e1a291b6420b0116d72371a30e53935cd424916a89e5",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-contrast-enforcement.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "24f75facfbaba59c71ebe90cd63fc8a5fa728fb0a9167b15a0229cd1fada0b29",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-oklch-color.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "c4aee4980ab0972f2208cc03a0c69396db9430ab2bd20c96d0c4e2cdd312942b",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-spacing-depth.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "85d4aa553593cd839e64476849460ab4a8994ead8d4ee1ed26c3f3de2468860a",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-style-dictionary.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "caa5e9f70472aabbd325ddfd64b21c3e685004a212d16a31f656a28a76a88f3e",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-theming-darkmode.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "6b1ef378fdd334d7be814e4493cbccc6162acd76427e17b2f3013b6c9e3523f6",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-three-tier.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "c324e104f0302c58fdf092abd48e89e24d110fc0cf8dc8d2ab2e565cba06a477",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-versioning.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "b5c50728753bc3da7d92218ed5d3c344e7aa9259ef225eb1ed43cedc68f4ce90",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/design-system-tokens/rules/tokens-w3c-format.md": {
+      "domain": "frontend",
+      "kind": "rule",
+      "sourceDigest": "e1719e26fb8822e73d80c97225d41e2ecf278daa18a816d13304937f82b6ae15",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/SKILL.md": {
+      "domain": "testing",
+      "kind": "skill",
+      "sourceDigest": "a4fda123f1ed18dbfa1959a517d0852602b1ca6caa6faa24ede176ab4e5bbf6a",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/emulate-stateful-testing.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "9c7e1e487a3340dfe5639fd9f6d810f87fac6ce5e2987a8374fcbd554436493f",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/integration-api.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "b924dc7c421d92ffee1eb76f886042fef096f7f06ece60e20394ee83fe0a08c4",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/integration-component.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "a469c935902d156243b04ebb90f43e2b68ba39b98c3d500928688a20b9dff63e",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/integration-database.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "cb5400fc9f131dec0e9c8e346f04437ee86d14b9cf99a7a6a7a89e68dfa4ccfc",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/validation-zod-schema.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "54dc0b302696ef71b9f3ea8a91a9e575c7861acb1b0c3e1007ddc22ca4acd5c6",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/verification-contract.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "3c745ac18ab2875f51b9f0b05c36f50d94fa1fc78902a18361fb5b4cf4ddf565",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/verification-stateful.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "b1caaa32245a45c7769f7fbefa0fe9f6cfe903b3a05fb319a5dde03212038f98",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "orchestkit:src/skills/testing-integration/rules/verification-techniques.md": {
+      "domain": "testing",
+      "kind": "rule",
+      "sourceDigest": "f3edde809172f6a3f100d1ae41f000e95da215ac99608178404d294e823278d7",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "likely-relevant"
+    },
+    "policy:design-document": {
+      "domain": "frontend",
+      "kind": "policy",
+      "sourceDigest": "22e283045fda35d6852648c89afa4e44c8d75b246c8d26816f1c810899619981",
+      "applicability": "applicable",
+      "compliance": "compliant",
+      "reason": "Source-backed TUI palette is unchanged. User replied 'approved' to TUI integration and design approval.",
+      "evidence": [
+        "DESIGN.md",
+        "internal/app/theme.go",
+        ".design/evidence/tui-rendered-prework.json"
+      ],
+      "evidenceDigests": {
+        "DESIGN.md": "4e33518b04643997ba533b9b9260dbb832bb6dd5e71c134007688a0e57ce7bef",
+        "internal/app/theme.go": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        ".design/evidence/tui-rendered-prework.json": "e1d4010df7bf378672192d9e38fffa585d84e749b3ae0a3c881a4d05a0f98a97"
+      },
+      "stackFingerprint": "5a2c5273f048cb575c04fe99fa7f65f3979adad5730a50cd06465d26858a34a4",
+      "reviewedSourceDigest": "22e283045fda35d6852648c89afa4e44c8d75b246c8d26816f1c810899619981",
+      "candidate": "candidate",
+      "decisionRef": "approved",
+      "designReview": {
+        "status": "approved",
+        "decisionRef": "approved",
+        "renderedEvidence": ".design/evidence/tui-rendered-prework.json",
+        "claims": [
+          {
+            "token": "ansi.accent-light",
+            "value": "#5B3FD6",
+            "source": "internal/app/theme.go",
+            "sourceExcerpt": "lipgloss.Color(\"#5B3FD6\")"
+          }
+        ]
+      }
+    },
+    "policy:real-time-synchronization": {
+      "domain": "frontend",
+      "kind": "policy",
+      "sourceDigest": "70fe692ce286f682dda5c385fc83ec6a2f9f4b03c6387bd2727457389f2cca2b",
+      "applicability": "review-required",
+      "compliance": "unevaluated",
+      "reason": "",
+      "evidence": [],
+      "evidenceDigests": {},
+      "stackFingerprint": "",
+      "reviewedSourceDigest": "",
+      "candidate": "candidate"
+    }
+  },
+  "findings": [],
+  "proposals": [],
+  "updatedAt": "2026-10-29T18:57:29+00:00",
+  "featureMap": {
+    "schemaVersion": "ppm-feature-work-map/v1",
+    "objective": "GitHub Actions permission controls in TUI",
+    "mode": "targeted",
+    "features": [
+      "design-document",
+      "testing-integration",
+      "tui-state"
+    ],
+    "dependencies": [],
+    "paths": [
+      "internal/actions/actions.go",
+      "internal/actions/permissions_test.go",
+      "internal/app/model.go",
+      "internal/app/action_view.go",
+      "internal/app/actions_permissions_test.go",
+      "internal/app/actions_permissions_batch_test.go",
+      "DESIGN.md"
+    ],
+    "questions": [],
+    "featureRules": {
+      "design-document": [
+        "orchestkit:src/skills/accessibility/SKILL.md",
+        "orchestkit:src/skills/accessibility/rules/a11y-antipatterns-static.md",
+        "orchestkit:src/skills/accessibility/rules/aria-components.md",
+        "orchestkit:src/skills/accessibility/rules/aria-forms.md",
+        "orchestkit:src/skills/accessibility/rules/focus-keyboard-nav.md",
+        "orchestkit:src/skills/accessibility/rules/pour-exit-criteria.md",
+        "orchestkit:src/skills/accessibility/rules/wcag-color-contrast.md",
+        "orchestkit:src/skills/accessibility/rules/wcag-native-html-first.md",
+        "orchestkit:src/skills/accessibility/rules/wcag-semantic-html.md",
+        "orchestkit:src/skills/accessibility/rules/wcag-testing.md",
+        "orchestkit:src/skills/accessibility/rules/wcag-user-preferences.md",
+        "orchestkit:src/skills/design-system-tokens/SKILL.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-contrast-enforcement.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-oklch-color.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-spacing-depth.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-style-dictionary.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-theming-darkmode.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-three-tier.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-versioning.md",
+        "orchestkit:src/skills/design-system-tokens/rules/tokens-w3c-format.md",
+        "policy:design-document"
+      ],
+      "testing-integration": [
+        "orchestkit:src/skills/testing-integration/SKILL.md",
+        "orchestkit:src/skills/testing-integration/rules/emulate-stateful-testing.md",
+        "orchestkit:src/skills/testing-integration/rules/integration-api.md",
+        "orchestkit:src/skills/testing-integration/rules/integration-component.md",
+        "orchestkit:src/skills/testing-integration/rules/integration-database.md",
+        "orchestkit:src/skills/testing-integration/rules/validation-zod-schema.md",
+        "orchestkit:src/skills/testing-integration/rules/verification-contract.md",
+        "orchestkit:src/skills/testing-integration/rules/verification-stateful.md",
+        "orchestkit:src/skills/testing-integration/rules/verification-techniques.md"
+      ],
+      "tui-state": [
+        "orchestkit:src/skills/testing-integration/SKILL.md",
+        "orchestkit:src/skills/testing-integration/rules/emulate-stateful-testing.md",
+        "orchestkit:src/skills/testing-integration/rules/integration-api.md",
+        "orchestkit:src/skills/testing-integration/rules/integration-component.md",
+        "orchestkit:src/skills/testing-integration/rules/integration-database.md",
+        "orchestkit:src/skills/testing-integration/rules/validation-zod-schema.md",
+        "orchestkit:src/skills/testing-integration/rules/verification-contract.md",
+        "orchestkit:src/skills/testing-integration/rules/verification-stateful.md",
+        "orchestkit:src/skills/testing-integration/rules/verification-techniques.md",
+        "policy:real-time-synchronization"
+      ]
+    },
+    "ruleIds": [
+      "orchestkit:src/skills/accessibility/SKILL.md",
+      "orchestkit:src/skills/accessibility/rules/a11y-antipatterns-static.md",
+      "orchestkit:src/skills/accessibility/rules/aria-components.md",
+      "orchestkit:src/skills/accessibility/rules/aria-forms.md",
+      "orchestkit:src/skills/accessibility/rules/focus-keyboard-nav.md",
+      "orchestkit:src/skills/accessibility/rules/pour-exit-criteria.md",
+      "orchestkit:src/skills/accessibility/rules/wcag-color-contrast.md",
+      "orchestkit:src/skills/accessibility/rules/wcag-native-html-first.md",
+      "orchestkit:src/skills/accessibility/rules/wcag-semantic-html.md",
+      "orchestkit:src/skills/accessibility/rules/wcag-testing.md",
+      "orchestkit:src/skills/accessibility/rules/wcag-user-preferences.md",
+      "orchestkit:src/skills/design-system-tokens/SKILL.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-contrast-enforcement.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-oklch-color.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-spacing-depth.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-style-dictionary.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-theming-darkmode.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-three-tier.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-versioning.md",
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-w3c-format.md",
+      "orchestkit:src/skills/testing-integration/SKILL.md",
+      "orchestkit:src/skills/testing-integration/rules/emulate-stateful-testing.md",
+      "orchestkit:src/skills/testing-integration/rules/integration-api.md",
+      "orchestkit:src/skills/testing-integration/rules/integration-component.md",
+      "orchestkit:src/skills/testing-integration/rules/integration-database.md",
+      "orchestkit:src/skills/testing-integration/rules/validation-zod-schema.md",
+      "orchestkit:src/skills/testing-integration/rules/verification-contract.md",
+      "orchestkit:src/skills/testing-integration/rules/verification-stateful.md",
+      "orchestkit:src/skills/testing-integration/rules/verification-techniques.md",
+      "policy:design-document",
+      "policy:real-time-synchronization"
+    ],
+    "ruleDigest": "85e23e56e882e10a331c4dd1a6fffef67be34f2cdfec6eea1909c02e3c343c06",
+    "taskEvidence": {
+      "orchestkit:src/skills/accessibility/SKILL.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/accessibility/rules/a11y-antipatterns-static.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/accessibility/rules/aria-components.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/accessibility/rules/aria-forms.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/accessibility/rules/focus-keyboard-nav.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/accessibility/rules/pour-exit-criteria.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/accessibility/rules/wcag-color-contrast.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/accessibility/rules/wcag-native-html-first.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/accessibility/rules/wcag-semantic-html.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/accessibility/rules/wcag-testing.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/accessibility/rules/wcag-user-preferences.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/design-system-tokens/SKILL.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
+      },
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-contrast-enforcement.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
+      },
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-oklch-color.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
+      },
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-spacing-depth.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
+      },
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-style-dictionary.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
+      },
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-theming-darkmode.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
+      },
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-three-tier.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
+      },
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-versioning.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
+      },
+      "orchestkit:src/skills/design-system-tokens/rules/tokens-w3c-format.md": {
+        "path": "internal/app/theme.go",
+        "sha256": "509e6f89d78828bf4e7a0da7e5e600da410442a75c696da64064b331414bf381",
+        "note": "Retain existing semantic ANSI theme, no token changes"
+      },
+      "orchestkit:src/skills/testing-integration/SKILL.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/testing-integration/rules/emulate-stateful-testing.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/testing-integration/rules/integration-api.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/testing-integration/rules/integration-component.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/testing-integration/rules/integration-database.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/testing-integration/rules/validation-zod-schema.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/testing-integration/rules/verification-contract.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/testing-integration/rules/verification-stateful.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "orchestkit:src/skills/testing-integration/rules/verification-techniques.md": {
+        "path": "internal/app/actions_permissions_test.go",
+        "sha256": "e80ad12467424161cd340ef4b7f322266a3740b68ae262cf1ec901b1a5d02133",
+        "note": "Bubble Tea rendered-view assertions, keyboard confirmation/cancel, no color dependence"
+      },
+      "policy:design-document": {
+        "path": "DESIGN.md",
+        "sha256": "4e33518b04643997ba533b9b9260dbb832bb6dd5e71c134007688a0e57ce7bef",
+        "note": "Approved existing palette, source attestation, and rendered prework test evidence"
+      },
+      "policy:real-time-synchronization": {
+        "path": "internal/app/model.go",
+        "sha256": "a7f5f37c20efee8dc7240aa271918dd074aa99da7b88f0764cd0b32b57e45757",
+        "note": "Sequential batch result messages update rendered per-repository status"
+      }
+    }
+  },
+  "retrofitCandidates": []
+}
